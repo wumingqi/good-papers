@@ -84,7 +84,7 @@
 
     <h2 id="s1">1 引言</h2>
     <p>循环神经网络，尤其是长短期记忆网络<a class="footnote-ref" href="#ref-13">[13]</a>与门控循环网络<a class="footnote-ref" href="#ref-7">[7]</a>，在语言建模与机器翻译等序列建模与转换问题中，已被公认为最先进的方法<a class="footnote-ref" href="#ref-35">[35, 2, 5]</a>。此后，大量工作持续推动着循环语言模型与编码器–解码器架构的边界<a class="footnote-ref" href="#ref-38">[38, 24, 15]</a>。</p>
-    <p>循环模型通常沿输入与输出序列的符号位置分解计算。将位置对齐到计算时间步，它们依据前一隐状态 h<sub>t−1</sub> 与位置 t 的输入生成隐状态序列 h<sub>t</sub>。这种固有的顺序性排除了在单个训练样本内部进行并行化的可能；当序列较长时，这一点尤为关键，因为显存限制使跨样本批处理受限。近期工作通过分解技巧<a class="footnote-ref" href="#ref-21">[21]</a>与条件计算<a class="footnote-ref" href="#ref-32">[32]</a>在计算效率上取得了显著提升，后者同时改善了模型性能。然而，顺序计算这一根本约束依然存在。</p>
+    <p>循环模型通常沿输入与输出序列的符号位置分解计算。将位置对齐到计算时间步，它们依据前一隐状态 <span class="mi">h<sub>t−1</sub></span> 与位置 t 的输入生成隐状态序列 <span class="mi">h<sub>t</sub></span>。这种固有的顺序性排除了在单个训练样本内部进行并行化的可能；当序列较长时，这一点尤为关键，因为显存限制使跨样本批处理受限。近期工作通过分解技巧<a class="footnote-ref" href="#ref-21">[21]</a>与条件计算<a class="footnote-ref" href="#ref-32">[32]</a>在计算效率上取得了显著提升，后者同时改善了模型性能。然而，顺序计算这一根本约束依然存在。</p>
     <p>注意力机制已成为各类任务中优秀序列建模与转换模型不可或缺的组成部分，它使得建模依赖关系时不必考虑其在输入或输出序列中的距离<a class="footnote-ref" href="#ref-2">[2, 19]</a>。不过，除少数例外<a class="footnote-ref" href="#ref-27">[27]</a>，此类注意力机制都是与循环网络结合使用的。</p>
     <p>在本文中，我们提出 Transformer——一种摒弃循环、完全依赖注意力机制来捕捉输入与输出之间全局依赖关系的模型架构。Transformer 允许显著更高的并行化，并且仅在 8 块 P100 GPU 上训练 12 小时，即可达到当时翻译质量的最新最优水平。</p>
 
@@ -95,7 +95,7 @@
     <p>据我们所知，Transformer 是首个完全依赖自注意力来计算输入与输出表示、而不使用序列对齐 RNN 或卷积的转换模型。以下各节将描述 Transformer、阐述自注意力的动机，并讨论它相较于<a class="footnote-ref" href="#ref-17">[17, 18]</a>与<a class="footnote-ref" href="#ref-9">[9]</a>等模型的优势。</p>
 
     <h2 id="s3">3 模型架构</h2>
-    <p>大多数具有竞争力的神经序列转换模型都采用编码器–解码器结构<a class="footnote-ref" href="#ref-5">[5, 2, 35]</a>。在这里，编码器将符号表示的输入序列 (x<sub>1</sub>, ..., x<sub>n</sub>) 映射为连续表示序列 z = (z<sub>1</sub>, ..., z<sub>n</sub>)。给定 z，解码器随后一次生成一个元素的输出符号序列 (y<sub>1</sub>, ..., y<sub>m</sub>)。在每一步中，模型都是自回归的<a class="footnote-ref" href="#ref-10">[10]</a>：生成下一个符号时，会将此前已生成的符号作为额外输入。</p>
+    <p>大多数具有竞争力的神经序列转换模型都采用编码器–解码器结构<a class="footnote-ref" href="#ref-5">[5, 2, 35]</a>。在这里，编码器将符号表示的输入序列 <span class="mi">(x<sub>1</sub>, ..., x<sub>n</sub>)</span> 映射为连续表示序列 <span class="mi">z = (z<sub>1</sub>, ..., z<sub>n</sub>)</span>。给定 z，解码器随后一次生成一个元素的输出符号序列 <span class="mi">(y<sub>1</sub>, ..., y<sub>m</sub>)</span>。在每一步中，模型都是自回归的<a class="footnote-ref" href="#ref-10">[10]</a>：生成下一个符号时，会将此前已生成的符号作为额外输入。</p>
 
     <figure class="figure-1">
       <div class="fig-frame">
@@ -109,8 +109,8 @@
     <p>Transformer 遵循这一总体架构：编码器与解码器均由堆叠的自注意力层与逐位置全连接层构成，分别如图 1 左、右两半部分所示。</p>
 
     <h3 id="s31">3.1 编码器与解码器栈</h3>
-    <p><b>编码器：</b>编码器由 N = 6 个相同层堆叠而成。每层有两个子层：第一个是多头自注意力机制，第二个是简单的逐位置全连接前馈网络。我们在每个子层周围采用残差连接<a class="footnote-ref" href="#ref-11">[11]</a>，随后进行层归一化<a class="footnote-ref" href="#ref-1">[1]</a>。也就是说，每个子层的输出为 LayerNorm(x + Sublayer(x))，其中 Sublayer(x) 是该子层自身实现的函数。为便于这些残差连接，模型中所有子层以及词嵌入层均产生维度为 d<sub>model</sub> = 512 的输出。</p>
-    <p><b>解码器：</b>解码器同样由 N = 6 个相同层堆叠而成。除了编码器层中的两个子层之外，解码器还插入了第三个子层，对编码器栈的输出执行多头注意力。与编码器类似，我们在每个子层周围采用残差连接，随后进行层归一化。此外，我们修改了解码器栈中的自注意力子层，以防止某个位置关注到后续位置。这种掩码机制，加上输出词嵌入整体右移一个位置，确保位置 i 的预测只能依赖于位置小于 i 的已知输出。</p>
+    <p><b>编码器：</b>编码器由 <span class="mi">N = 6</span> 个相同层堆叠而成。每层有两个子层：第一个是多头自注意力机制，第二个是简单的逐位置全连接前馈网络。我们在每个子层周围采用残差连接<a class="footnote-ref" href="#ref-11">[11]</a>，随后进行层归一化<a class="footnote-ref" href="#ref-1">[1]</a>。也就是说，每个子层的输出为 LayerNorm(x + Sublayer(x))，其中 Sublayer(x) 是该子层自身实现的函数。为便于这些残差连接，模型中所有子层以及词嵌入层均产生维度为 d<sub>model</sub> = 512 的输出。</p>
+    <p><b>解码器：</b>解码器同样由 <span class="mi">N = 6</span> 个相同层堆叠而成。除了编码器层中的两个子层之外，解码器还插入了第三个子层，对编码器栈的输出执行多头注意力。与编码器类似，我们在每个子层周围采用残差连接，随后进行层归一化。此外，我们修改了解码器栈中的自注意力子层，以防止某个位置关注到后续位置。这种掩码机制，加上输出词嵌入整体右移一个位置，确保位置 i 的预测只能依赖于位置小于 i 的已知输出。</p>
 
     <h3 id="s32">3.2 注意力</h3>
     <p>注意力函数可以描述为：将一个查询（query）与一组键值对（key-value pairs）映射为一个输出，其中查询、键、值与输出均为向量。输出是各值的加权和，其中分配给每个值的权重由查询与对应键的相容性函数计算得到。</p>
@@ -128,20 +128,20 @@
     </figure>
 
     <h4>3.2.1 缩放点积注意力</h4>
-    <p>我们将这种特定注意力称为“缩放点积注意力”（Scaled Dot-Product Attention，见图 2）。输入为维度 d<sub>k</sub> 的查询与键，以及维度 d<sub>v</sub> 的值。我们计算查询与所有键的点积，各自除以 √d<sub>k</sub>，再施加 softmax 函数以得到各值的权重。</p>
+    <p>我们将这种特定注意力称为“缩放点积注意力”（Scaled Dot-Product Attention，见图 2）。输入为维度 <span class="mi">d<sub>k</sub></span> 的查询与键，以及维度 <span class="mi">d<sub>v</sub></span> 的值。我们计算查询与所有键的点积，各自除以 √<span class="mi">d<sub>k</sub></span>，再施加 softmax 函数以得到各值的权重。</p>
     <p>在实践中，我们同时对一组查询计算注意力函数，将其打包为矩阵 Q；键与值也分别打包为矩阵 K 与 V。输出矩阵计算如下：</p>
     <span class="math">Attention(Q, K, V ) = softmax(<span class="frac"><span class="num">QK<sup>T</sup></span><span class="den"><span class="sqrt"><span class="sur">√</span><span class="rad">d<sub>k</sub></span></span></span></span>)V <span class="eqno">(1)</span></span>
-    <p>两种最常用的注意力函数是加性注意力<a class="footnote-ref" href="#ref-2">[2]</a>与点积（乘性）注意力。点积注意力与我们的算法完全相同，只是少了 1/√d<sub>k</sub> 这一缩放因子。加性注意力使用带单个隐层的前馈网络计算相容性函数。尽管二者在理论复杂度上相近，但点积注意力在实践中快得多、也更节省空间，因为它可以利用高度优化的矩阵乘法代码实现。</p>
-    <p>当 d<sub>k</sub> 较小时，两种机制表现相近；但当 d<sub>k</sub> 较大时，未缩放的点积注意力不如加性注意力<a class="footnote-ref" href="#ref-3">[3]</a>。我们推测，当 d<sub>k</sub> 较大时，点积的量级会变大，将 softmax 推入梯度极小的区域<a class="footnote-ref" href="#fn4">⁴</a>。为抵消这一效应，我们将点积乘以 1/√d<sub>k</sub> 进行缩放。</p>
+    <p>两种最常用的注意力函数是加性注意力<a class="footnote-ref" href="#ref-2">[2]</a>与点积（乘性）注意力。点积注意力与我们的算法完全相同，只是少了 1/√<span class="mi">d<sub>k</sub></span> 这一缩放因子。加性注意力使用带单个隐层的前馈网络计算相容性函数。尽管二者在理论复杂度上相近，但点积注意力在实践中快得多、也更节省空间，因为它可以利用高度优化的矩阵乘法代码实现。</p>
+    <p>当 <span class="mi">d<sub>k</sub></span> 较小时，两种机制表现相近；但当 <span class="mi">d<sub>k</sub></span> 较大时，未缩放的点积注意力不如加性注意力<a class="footnote-ref" href="#ref-3">[3]</a>。我们推测，当 <span class="mi">d<sub>k</sub></span> 较大时，点积的量级会变大，将 softmax 推入梯度极小的区域<a class="footnote-ref" href="#fn4">⁴</a>。为抵消这一效应，我们将点积乘以 1/√<span class="mi">d<sub>k</sub></span> 进行缩放。</p>
     <p class="fn-note" id="fn4"><b>⁴</b> 为说明点积为何会变大，假设 q 与 k 的各分量是均值为 0、方差为 1 的独立随机变量。则它们的点积 q · k = ∑<sub>i=1</sub><sup>d<sub>k</sub></sup> q<sub>i</sub>k<sub>i</sub> 的均值为 0、方差为 d<sub>k</sub>。</p>
 
     <h4>3.2.2 多头注意力</h4>
-    <p>我们不再对维度为 d<sub>model</sub> 的键、值和查询执行单一注意力函数，而是发现：用不同的、可学习的线性投影将查询、键和值分别投影 h 次到 d<sub>k</sub>、d<sub>k</sub> 与 d<sub>v</sub> 维，是有益的。在这些投影后的查询、键和值上，我们并行执行注意力函数，各得到 d<sub>v</sub> 维输出；随后将这些输出拼接并再做一次投影，得到最终结果，如图 2 所示。</p>
+    <p>我们不再对维度为 d<sub>model</sub> 的键、值和查询执行单一注意力函数，而是发现：用不同的、可学习的线性投影将查询、键和值分别投影 h 次到 <span class="mi">d<sub>k</sub></span>、<span class="mi">d<sub>k</sub></span> 与 <span class="mi">d<sub>v</sub></span> 维，是有益的。在这些投影后的查询、键和值上，我们并行执行注意力函数，各得到 <span class="mi">d<sub>v</sub></span> 维输出；随后将这些输出拼接并再做一次投影，得到最终结果，如图 2 所示。</p>
     <p>多头注意力使模型能够联合关注不同位置、不同表示子空间中的信息。若只有一个注意力头，平均化会抑制这种能力。</p>
     <span class="math">MultiHead(Q, K, V ) = Concat(head<sub>1</sub>, ..., head<sub>h</sub>)W<sup>O</sup><br>
       其中 head<sub>i</sub> = Attention(QW<sub>i</sub><sup>Q</sup>, KW<sub>i</sub><sup>K</sup>, VW<sub>i</sub><sup>V</sup>)</span>
     <p>其中各投影为参数矩阵 W<sub>i</sub><sup>Q</sup> ∈ ℝ<sup>d<sub>model</sub>×d<sub>k</sub></sup>、W<sub>i</sub><sup>K</sup> ∈ ℝ<sup>d<sub>model</sub>×d<sub>k</sub></sup>、W<sub>i</sub><sup>V</sup> ∈ ℝ<sup>d<sub>model</sub>×d<sub>v</sub></sup> 以及 W<sup>O</sup> ∈ ℝ<sup>h d<sub>v</sub>×d<sub>model</sub></sup>。</p>
-    <p>本文中采用 h = 8 个并行注意力层（即 8 个头）。对每个头，取 d<sub>k</sub> = d<sub>v</sub> = d<sub>model</sub>/h = 64。由于每个头的维度缩小，其总计算成本与全维度的单头注意力相近。</p>
+    <p>本文中采用 <span class="mi">h = 8</span> 个并行注意力层（即 8 个头）。对每个头，取 d<sub>k</sub> = d<sub>v</sub> = d<sub>model</sub>/h = 64。由于每个头的维度缩小，其总计算成本与全维度的单头注意力相近。</p>
 
     <h4>3.2.3 注意力在本模型中的应用</h4>
     <p>Transformer 以三种不同方式使用多头注意力：</p>
@@ -179,15 +179,15 @@
     <p>在本文中，我们使用不同频率的正弦与余弦函数：</p>
     <span class="math">PE<sub>(pos, 2i)</sub> = sin(pos / 10000<sup>2i/d<sub>model</sub></sup>)<br>
       PE<sub>(pos, 2i+1)</sub> = cos(pos / 10000<sup>2i/d<sub>model</sub></sup>)</span>
-    <p>其中 pos 为位置，i 为维度。即位置编码的每一维都对应一条正弦曲线，其波长构成从 2π 到 10000 · 2π 的几何级数。我们之所以选择该函数，是因为我们假设它能让模型更容易地学会按相对位置进行关注：对于任意固定偏移 k，PE<sub>pos+k</sub> 都可表示为 PE<sub>pos</sub> 的线性函数。</p>
+    <p>其中 pos 为位置，i 为维度。即位置编码的每一维都对应一条正弦曲线，其波长构成从 <span class="mi">2π</span> 到 10000 · <span class="mi">2π</span> 的几何级数。我们之所以选择该函数，是因为我们假设它能让模型更容易地学会按相对位置进行关注：对于任意固定偏移 k，PE<sub>pos+k</sub> 都可表示为 PE<sub>pos</sub> 的线性函数。</p>
     <p>我们也尝试了使用可学习的位置嵌入<a class="footnote-ref" href="#ref-9">[9]</a>来替代，发现两种版本的结果几乎完全一致（见表 3 第 (E) 行）。我们选择正弦版本，是因为它可能使模型能够外推到比训练时更长的序列长度。</p>
 
     <h2 id="s4">4 为何使用自注意力</h2>
-    <p>在本节中，我们将自注意力层与常用于把一个变长符号表示序列 (x<sub>1</sub>, ..., x<sub>n</sub>) 映射为等长序列 (z<sub>1</sub>, ..., z<sub>n</sub>)（其中 x<sub>i</sub>, z<sub>i</sub> ∈ ℝ<sup>d</sup>）的循环层与卷积层在多个方面进行比较，典型场景是序列转换模型编码器或解码器中的隐层。为说明采用自注意力的动机，我们考虑三项期望指标。</p>
+    <p>在本节中，我们将自注意力层与常用于把一个变长符号表示序列 <span class="mi">(x<sub>1</sub>, ..., x<sub>n</sub>)</span> 映射为等长序列 <span class="mi">(z<sub>1</sub>, ..., z<sub>n</sub>)</span>（其中 <span class="mi">x<sub>i</sub>, z<sub>i</sub> ∈ ℝ<sup>d</sup></span>）的循环层与卷积层在多个方面进行比较，典型场景是序列转换模型编码器或解码器中的隐层。为说明采用自注意力的动机，我们考虑三项期望指标。</p>
     <p>其一是每层的总计算复杂度。其二是可并行化的计算量，以所需的最少顺序操作数衡量。</p>
     <p>其三是网络中长程依赖之间的路径长度。学习长程依赖是许多序列转换任务中的关键挑战。影响学习此类依赖能力的一个关键因素是前向与反向信号在网络中必须穿越的路径长度。输入与输出序列中任意两个位置之间的路径越短，学习长程依赖就越容易<a class="footnote-ref" href="#ref-12">[12]</a>。因此，我们还比较了由不同层类型构成的网络中任意两个输入与输出位置之间的最大路径长度。</p>
     <p>如表 1 所示，自注意力层以常数次顺序执行的操作连接所有位置，而循环层需要 O(n) 次顺序操作。在计算复杂度方面，当序列长度 n 小于表示维度 d 时，自注意力层比循环层更快；在机器翻译领域当前最优模型所使用的句子表示（如词片<a class="footnote-ref" href="#ref-38">[38]</a>与字节对<a class="footnote-ref" href="#ref-31">[31]</a>表示）中，这往往正是常见情形。为提升涉及极长序列任务的计算性能，可将自注意力限制为只关注以对应输出位置为中心、大小为 r 的邻域。这会使最大路径长度增加到 O(n/r)。我们计划在未来工作中进一步研究这一方法。</p>
-    <p>核宽 k &lt; n 的单个卷积层无法连接所有输入与输出位置对。要做到这一点，在连续核的情况下需要 O(n/k) 个卷积层堆叠，在膨胀卷积<a class="footnote-ref" href="#ref-18">[18]</a>的情况下需要 O(log<sub>k</sub>(n)) 个，从而增加网络中任意两位置之间最长路径的长度。卷积层通常比循环层昂贵 k 倍；不过可分离卷积<a class="footnote-ref" href="#ref-6">[6]</a>可将复杂度大幅降至 O(k · n · d + n · d<sup>2</sup>)。即便 k = n，可分离卷积的复杂度也等同于一个自注意力层与一个逐位置前馈层的组合——这正是我们模型所采用的方案。</p>
+    <p>核宽 k &lt; n 的单个卷积层无法连接所有输入与输出位置对。要做到这一点，在连续核的情况下需要 O(n/k) 个卷积层堆叠，在膨胀卷积<a class="footnote-ref" href="#ref-18">[18]</a>的情况下需要 O(log<sub>k</sub>(n)) 个，从而增加网络中任意两位置之间最长路径的长度。卷积层通常比循环层昂贵 k 倍；不过可分离卷积<a class="footnote-ref" href="#ref-6">[6]</a>可将复杂度大幅降至 O(k · n · d + n · <span class="mi">d<sup>2</sup>)</span>。即便 <span class="mi">k = n</span>，可分离卷积的复杂度也等同于一个自注意力层与一个逐位置前馈层的组合——这正是我们模型所采用的方案。</p>
     <p>作为附带好处，自注意力有望带来更具可解释性的模型。我们检查了模型中的注意力分布，并在附录中给出并讨论示例。不仅各个注意力头明显学会了执行不同任务，其中许多头还表现出与句子的句法及语义结构相关的行为。</p>
 
     <h2 id="s5">5 训练</h2>
@@ -200,7 +200,7 @@
     <p>我们在一台配备 8 块 NVIDIA P100 GPU 的机器上训练模型。对于采用全文所述超参的基础模型，每步训练约耗时 0.4 秒；基础模型共训练 100000 步，约 12 小时。对于大模型（见表 3 最后一行），每步耗时 1.0 秒，共训练 300000 步（3.5 天）。</p>
 
     <h3>5.3 优化器</h3>
-    <p>我们使用 Adam 优化器<a class="footnote-ref" href="#ref-20">[20]</a>，取 β<sub>1</sub> = 0.9、β<sub>2</sub> = 0.98、ε = 10<sup>−9</sup>。训练过程中按下式调整学习率：</p>
+    <p>我们使用 Adam 优化器<a class="footnote-ref" href="#ref-20">[20]</a>，取 <span class="mi">β<sub>1</sub> = 0.9</span>、<span class="mi">β<sub>2</sub> = 0.98</span>、<span class="mi">ε = 10<sup>−9</sup></span>。训练过程中按下式调整学习率：</p>
     <span class="math">lrate = d<sub>model</sub><sup>−0.5</sup> · min(step_num<sup>−0.5</sup>, step_num · warmup_steps<sup>−1.5</sup>) <span class="eqno">(3)</span></span>
     <p>这对应于：前 warmup_steps 个训练步中学习率线性上升，此后按步数的平方根倒数成比例下降。我们取 warmup_steps = 4000。</p>
 
@@ -233,14 +233,14 @@
     </div>
 
     <p><b>残差 Dropout：</b>我们对每个子层的输出施加 dropout<a class="footnote-ref" href="#ref-33">[33]</a>，在其与子层输入相加并被归一化之前。此外，在编码器与解码器栈中，我们对词嵌入与位置编码之和也施加 dropout。对于基础模型，取丢弃率 P<sub>drop</sub> = 0.1。</p>
-    <p><b>标签平滑：</b>训练中我们采用值为 ε<sub>ls</sub> = 0.1 的标签平滑<a class="footnote-ref" href="#ref-36">[36]</a>。这会损害困惑度（因为模型学会不那么确定），但能提升准确率与 BLEU 分数。</p>
+    <p><b>标签平滑：</b>训练中我们采用值为 <span class="mi">ε<sub>ls</sub> = 0.1</span> 的标签平滑<a class="footnote-ref" href="#ref-36">[36]</a>。这会损害困惑度（因为模型学会不那么确定），但能提升准确率与 BLEU 分数。</p>
 
     <h2 id="s6">6 结果</h2>
 
     <h3>6.1 机器翻译</h3>
     <p>在 WMT 2014 英译德翻译任务上，big Transformer 模型（表 2 中的 Transformer (big)）比此前报告的最佳模型（包括集成模型）高出 2.0 BLEU 以上，创立了 28.4 的最新最优 BLEU 分数。该模型的配置列于表 3 最后一行，训练耗时 3.5 天（8 块 P100 GPU）。即便是我们的基础模型，也超越了此前发表的所有模型与集成模型，而训练成本仅为其中具竞争力模型的一小部分。</p>
     <p>在 WMT 2014 英译法翻译任务上，我们的 big 模型取得了 41.0 的 BLEU 分数，优于此前发表的所有单模型，训练成本不到此前最优模型的 1/4。用于英译法的 Transformer (big) 模型采用丢弃率 P<sub>drop</sub> = 0.1，而非 0.3。</p>
-    <p>对于基础模型，我们对最后 5 个检查点取平均得到单个模型，这些检查点以 10 分钟间隔写出；对于大模型，则平均最后 20 个检查点。我们使用束宽为 4、长度惩罚 α = 0.6 的束搜索<a class="footnote-ref" href="#ref-38">[38]</a>。这些超参数是在开发集上实验后选定的。推理时将最大输出长度设为输入长度 + 50，但会尽可能提前终止<a class="footnote-ref" href="#ref-38">[38]</a>。</p>
+    <p>对于基础模型，我们对最后 5 个检查点取平均得到单个模型，这些检查点以 10 分钟间隔写出；对于大模型，则平均最后 20 个检查点。我们使用束宽为 4、长度惩罚 <span class="mi">α = 0.6</span> 的束搜索<a class="footnote-ref" href="#ref-38">[38]</a>。这些超参数是在开发集上实验后选定的。推理时将最大输出长度设为输入长度 + 50，但会尽可能提前终止<a class="footnote-ref" href="#ref-38">[38]</a>。</p>
     <p>表 2 汇总了我们的结果，并将翻译质量与训练成本同文献中其他模型架构进行了比较。我们通过将训练时间、所用 GPU 数量以及单块 GPU 持续单精度浮点算力的估计值相乘，来估算训练一个模型所需的浮点运算次数<a class="footnote-ref" href="#fn5">⁵</a>。</p>
     <p class="fn-note" id="fn5"><b>⁵</b> 我们对 K80、K40、M40 与 P100 分别取 2.8、3.7、6.0 与 9.5 TFLOPS。</p>
 
@@ -279,12 +279,12 @@
     </div>
 
     <p>在表 3 的 (A) 组中，我们按 3.2.2 节所述，在保持计算量大致不变的前提下改变注意力头数以及键、值的维度。虽然单头注意力比最佳设置低 0.9 BLEU，但头数过多时质量同样会下降。</p>
-    <p>在表 3 的 (B) 组中，我们看到减小注意力键的维度 d<sub>k</sub> 会损害模型质量。这表明判断相容性并不容易，可能需要比点积更复杂的相容性函数。我们还在 (C) 与 (D) 组中观察到，正如预期，模型越大越好，而 dropout 对避免过拟合非常有效。在 (E) 行中，我们将正弦位置编码替换为可学习的位置嵌入<a class="footnote-ref" href="#ref-9">[9]</a>，结果与基础模型几乎相同。</p>
+    <p>在表 3 的 (B) 组中，我们看到减小注意力键的维度 <span class="mi">d<sub>k</sub></span> 会损害模型质量。这表明判断相容性并不容易，可能需要比点积更复杂的相容性函数。我们还在 (C) 与 (D) 组中观察到，正如预期，模型越大越好，而 dropout 对避免过拟合非常有效。在 (E) 行中，我们将正弦位置编码替换为可学习的位置嵌入<a class="footnote-ref" href="#ref-9">[9]</a>，结果与基础模型几乎相同。</p>
 
     <h3>6.3 英语成分句法分析</h3>
     <p>为检验 Transformer 能否泛化到其他任务，我们开展了英语成分句法分析实验。该任务有特定挑战：输出受强结构约束，且显著长于输入。此外，RNN 序列到序列模型在小数据条件下一直未能取得最优结果<a class="footnote-ref" href="#ref-37">[37]</a>。</p>
     <p>我们在宾夕法尼亚树库<a class="footnote-ref" href="#ref-25">[25]</a>的《华尔街日报》（WSJ）部分（约 4 万条训练句）上训练了一个 d<sub>model</sub> = 1024 的 4 层 Transformer。我们还在半监督设定下训练，使用了规模更大的高置信度语料与 BerkeleyParser 语料，共约 1700 万句<a class="footnote-ref" href="#ref-37">[37]</a>。仅 WSJ 设定使用 16K 词元词表，半监督设定使用 32K 词元词表。</p>
-    <p>我们仅在第 22 节开发集上做了少量实验以选择 dropout（注意力与残差，见 5.4 节）、学习率与束宽，其余参数均与英译德基础翻译模型保持一致。推理时，我们将最大输出长度增加到输入长度 + 300，在仅 WSJ 与半监督两种设定下均使用束宽 21 与 α = 0.3。</p>
+    <p>我们仅在第 22 节开发集上做了少量实验以选择 dropout（注意力与残差，见 5.4 节）、学习率与束宽，其余参数均与英译德基础翻译模型保持一致。推理时，我们将最大输出长度增加到输入长度 + 300，在仅 WSJ 与半监督两种设定下均使用束宽 21 与 <span class="mi">α = 0.3</span>。</p>
 
     <div class="table-wrap paper-wrap">
       <table class="paper-table table4">
