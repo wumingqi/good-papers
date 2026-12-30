@@ -148,6 +148,18 @@ img, svg { max-width: 100%; }
 }
 .section-head .hint { color: var(--ink-muted); font-size: 0.85rem; }
 
+/* Collection banner */
+.collection-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px 26px; color: var(--ink); transition: border-color .18s, transform .18s;
+}
+.collection-banner:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-1px); }
+.banner-kicker { font-size: 0.74rem; font-weight: 700; letter-spacing: .1em; color: var(--accent); }
+.banner-title { font-family: var(--serif); font-size: 1.18rem; font-weight: 700; margin: 4px 0; }
+.banner-desc { font-size: 0.86rem; color: var(--ink-soft); }
+.banner-count { font-family: var(--serif); font-size: 2.4rem; font-weight: 700; color: var(--accent); line-height: 1; }
+
 /* Featured card */
 .featured {
   display: grid;
