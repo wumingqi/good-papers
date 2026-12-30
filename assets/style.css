@@ -426,6 +426,53 @@ td.left, th.left { text-align: left; }
 tr.highlight td { background: var(--accent-soft); font-weight: 600; }
 .group-row td { border-top: 1px solid var(--line-strong); font-weight: 600; }
 
+/* 论文原表样式（booktabs 风格：三线表、无底色、紧凑衬线排版） */
+.table-wrap.paper-wrap { text-align: center; }
+.paper-table {
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+  background: transparent;
+  border-collapse: collapse;
+  font-family: "Times New Roman", Georgia, var(--serif);
+  font-size: 0.94rem;
+  line-height: 1.35;
+}
+.paper-table caption {
+  text-align: left;
+  font-family: "Times New Roman", Georgia, var(--serif);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+.paper-table th, .paper-table td {
+  border: 0;
+  padding: 3px 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+.paper-table thead th {
+  border-top: 1.4px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  font-weight: 700;
+  color: var(--ink);
+  padding: 4px 10px;
+}
+.paper-table tbody tr:last-child td { border-bottom: 1.4px solid var(--ink); }
+.paper-table tbody tr.rule-above td,
+.paper-table tbody tr.rule-above th { border-top: 1px solid var(--ink); }
+.paper-table tbody tr.group-row td { border-top: 1px solid var(--ink); font-weight: 400; }
+.paper-table tbody tr.highlight td { background: transparent; }
+.paper-table td.best, .paper-table th.best, .paper-table b { font-weight: 700; }
+/* 表 3：分组列右侧竖线；表 4：列间竖线，与原论文一致 */
+.paper-table.table3 th:first-child, .paper-table.table3 td:first-child { border-right: 1px solid var(--ink); }
+.paper-table.table4 th:not(:first-child), .paper-table.table4 td:not(:first-child) { border-left: 1px solid var(--ink); }
+@media (max-width: 700px) {
+  .paper-table { font-size: 0.82rem; }
+  .paper-table th, .paper-table td { padding: 2px 6px; }
+}
+
 /* References */
 .references { list-style: none; padding: 0; counter-reset: ref; }
 .references li {
