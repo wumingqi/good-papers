@@ -328,18 +328,39 @@ sup a { font-size: 0.72em; margin-left: 1px; }
 
 /* Math */
 .math {
+  position: relative;
   font-family: "Times New Roman", Georgia, var(--serif);
   font-style: italic;
+  font-weight: 400;
   display: block;
   text-align: center;
   margin: 20px 0;
-  font-size: 1.08rem;
-  line-height: 2.1;
+  padding: 14px 56px 14px 18px;
+  font-size: 1.15rem;
+  line-height: 1.95;
+  background: var(--bg-soft);
+  border-left: 3px solid var(--line-strong);
+  border-radius: 0 8px 8px 0;
   overflow-x: auto;
+  color: var(--ink);
 }
-.math.inline { display: inline; font-style: italic; margin: 0; font-size: 1em; }
-.math .eqno { float: right; font-style: normal; color: var(--ink-muted); font-size: 0.92rem; }
-.math .roman { font-style: normal; }
+.math.inline {
+  display: inline; font-style: italic; font-weight: 400; margin: 0; padding: 0;
+  font-size: 1em; background: none; border: 0; border-radius: 0;
+}
+/* 向量与矩阵：粗斜体，与标量斜体形成明确对比（遵循各原论文记号约定） */
+.math .bf {
+  font-weight: 800;
+  font-style: italic;
+  -webkit-text-stroke: 0.35px currentColor;
+  color: var(--ink);
+}
+.math .eqno {
+  position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+  font-style: normal; color: var(--ink-muted); font-size: 0.92rem;
+}
+.math .roman { font-style: normal; font-weight: 400; }
+.math .op { font-style: normal; font-weight: 400; }
 .math .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.2; }
 .math .frac > .num { border-bottom: 1px solid currentColor; padding: 0 5px 2px; }
 .math .frac > .den { padding: 2px 5px 0; }
