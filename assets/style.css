@@ -380,6 +380,7 @@ figure { margin: 28px 0 34px; }
 .fig-pair img { height: 310px; width: auto; max-width: 100%; }
 .figure-svg img, .figure-svg .svg-inline { width: 100%; height: auto; display: block; }
 .figure-svg .svg-inline text { cursor: text; user-select: text; }
+.figure-svg.fig-narrow .svg-inline { width: 380px; max-width: 100%; margin: 0 auto; }
 
 /* Lightbox */
 .lightbox {
