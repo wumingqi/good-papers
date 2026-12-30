@@ -522,6 +522,13 @@ tr.highlight td { background: var(--accent-soft); font-weight: 600; }
 }
 /* ICLR 2027 译本：纯三线表 + 分组短横线，无竖线，分组标题行居中加粗且不加额外横线 */
 body.iclr2027-paper .paper-table tbody tr.group-row td { border-top: 0; text-align: center; font-weight: 700; }
+/* 列数较多的表在 760px 正文内完整显示，避免横向滚动截断末列 */
+body.iclr2027-paper .paper-table.table3,
+body.iclr2027-paper .paper-table.table4,
+body.iclr2027-paper .paper-table.table6 { font-size: 0.82rem; }
+body.iclr2027-paper .paper-table.table3 th, body.iclr2027-paper .paper-table.table3 td,
+body.iclr2027-paper .paper-table.table4 th, body.iclr2027-paper .paper-table.table4 td,
+body.iclr2027-paper .paper-table.table6 th, body.iclr2027-paper .paper-table.table6 td { padding: 3px 5px; }
 /* Attention Is All You Need 原表：表 3 分组列右侧竖线、表 4 列间竖线 */
 body:not(.iclr2027-paper) .paper-table.table3 th:first-child,
 body:not(.iclr2027-paper) .paper-table.table3 td:first-child { border-right: 1px solid var(--ink); }
