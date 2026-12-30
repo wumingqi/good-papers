@@ -56,8 +56,30 @@ def clean_svg(s, prefix):
     s=re.sub(r'(xlink:href|href)="#([^"]+)"', lambda x:x.group(1)+'="#'+prefix+x.group(2)+'"', s)
     return s
 
+def externalize_images(svg, name, out, href_prefix):
+    """Replace base64 data URIs in SVG <image> with external PNG files.
+    Keeps SVG vector (small, no secret-scanning false positives from base64 blobs)
+    while preserving embedded raster panels.
+    """
+    import base64
+    counter = [0]
+    def rep(m):
+        tag = m.group(0)
+        dm = re.search(r'xlink:href="data:image/[^;]+;base64,([^"]+)"', tag, re.S)
+        if not dm:
+            return tag
+        counter[0] += 1
+        fn = f'{name}_img{counter[0]}.png'
+        data = base64.b64decode(re.sub(r'\s+', '', dm.group(1)))
+        with open(os.path.join(out, fn), 'wb') as f:
+            f.write(data)
+        return tag[:dm.start()] + 'xlink:href="' + href_prefix + fn + '"' + tag[dm.end():]
+    return re.sub(r'<image\b[^>]*>', rep, svg, flags=re.S), counter[0]
+
 def main():
+    import base64
     pdf, out, prefix, regions = sys.argv[1], sys.argv[2], sys.argv[3], json.loads(sys.argv[4])
+    href_prefix = sys.argv[5] if len(sys.argv) > 5 else ''
     os.makedirs(out, exist_ok=True)
     doc=pymupdf.open(pdf)
     for item in regions:
@@ -70,8 +92,12 @@ def main():
         page.show_pdf_page(page.rect, doc, pno-1, clip=clip)
         svg=clean_svg(page.get_svg_image(text_as_path=0), prefix+name.replace('-','_')+'-')
         svg=re.sub(r'\swidth="\d+"\sheight="\d+"','',svg,count=1)
+        if href_prefix:
+            svg, nimg = externalize_images(svg, name, out, href_prefix)
+        else:
+            nimg = 0
         open(os.path.join(out,name+'.svg'),'w',encoding='utf-8').write(svg)
-        print(name, 'png', pix.width, 'x', pix.height, 'svg', len(svg))
+        print(name, 'png', pix.width, 'x', pix.height, 'svg', len(svg), 'external imgs', nimg)
         tmp.close()
 
 if __name__=='__main__': main()
