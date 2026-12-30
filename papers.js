@@ -62,6 +62,28 @@ window.GOOD_PAPERS = {
             "source": "https://openreview.net/forum?id=2RuXSrvuem",
             "pdf": "https://openreview.net/pdf/889186fef5bff97361b469fb4d9da7975a6048a3.pdf",
             "featured": false
+      },
+      {
+            "id": "33909",
+            "title": "地形软匹配距离（TSMD）：比较神经调谐空间组织的框架",
+            "originalTitle": "Topographic Soft Matching Distance (TSMD): A Framework for Comparing the Spatial Organization of Neural Tuning",
+            "authors": "Anonymous authors (ICLR 2027 双盲评审)",
+            "year": 2027,
+            "date": "2026-12-30",
+            "venue": "ICLR 2027 满分论文 · #33909 (4,4,4)",
+            "tags": [
+                  "ICLR 2027 满分",
+                  "Optimal Transport",
+                  "Neural Tuning",
+                  "Representational Similarity",
+                  "Deep Neural Networks"
+            ],
+            "type": "translation",
+            "summary": "神经群体依据其功能调谐有序地分布在皮层组织上，但这种组织方式在个体之间的一致程度仍不清楚。已有工作通常把预定义的调谐变量（如朝向偏好或类别选择性）映射到皮层组织上，并往往通过目视检查来判断不同个体的映射是否相似。这对于复杂自然刺激下的响应尤为受限：此时调谐是高维的，相关轴可能未知或难以解释。本文提出地形软匹配距离（Topographic Soft-Match…",
+            "link": "iclr2027/topographic-soft-matching-distance-tsmd-a-framework-for-comparing-the-spatial-organization-of-neural-tuning.html",
+            "source": "https://openreview.net/forum?id=CqEHkct4Dm",
+            "pdf": "https://openreview.net/pdf/98e78382a643254a3cca0073d530a0ac4372fc6c.pdf",
+            "featured": false
       }
 
   ]

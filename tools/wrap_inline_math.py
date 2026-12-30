@@ -6,8 +6,10 @@ Usage: python3 wrap_inline_math.py <html-file> [--bold]
 import sys, re
 
 FUNCS = r'(?:sigmoid|softplus|softmax|LayerNorm|Sublayer|Diag|arg\s?max|Unif|exp|min|max)'
+SUB = r'<sub>(?:[^<]|<sub>[^<]*</sub>)*</sub>'
+SUP = r'<sup>(?:[^<]|<sub>[^<]*</sub>)*</sup>'
 TOKEN = (r'(?:' + FUNCS + r'|[A-Za-zα-ωΑ-Ωℝ0-9+\-−=≈≤≥≠∈⊙⊤∥∑∏/(),.:;\[\]{}⌈⌉⌊⌋…]|&[a-z]+;'
-         r'|<sub>.*?</sub>|<sup>.*?</sup>)')
+         r'|' + SUB + r'|' + SUP + r')')
 RUN = r'(?:' + TOKEN + r'(?:\s?' + TOKEN + r')*' + r')'
 ANCHOR = re.compile(r'<sub>|<sup>|[α-ωΑ-Ωℝ∈⊙⊤∥∑∏≤≥≠≈]|=')
 WORD3 = re.compile(r'[A-Za-z]{3,}')

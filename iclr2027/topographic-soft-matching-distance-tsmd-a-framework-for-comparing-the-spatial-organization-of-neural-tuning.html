@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地形软匹配距离（TSMD）：比较神经调谐空间组织的框架 — Topographic Soft Matching Distance (TSMD): A Framework for Comparing the Spatial Organization of Neural Tuning（中文译文）</title>
+<meta name="description" content="ICLR 2027 满分论文《Topographic Soft Matching Distance (TSMD): A Framework for Comparing the Spatial Organization of Neural Tuning》全文中文译文，保持原文结构、公式、表格与配图。">
+<link rel="stylesheet" href="../assets/style.css?v=2026123027">
+</head>
+<body class="iclr2027-paper">
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">好</span><span>好论文 · Good Papers</span></a>
+    <nav class="nav">
+      <a href="../index.html">首页</a>
+      <a href="index.html" class="active">ICLR 2027 满分</a>
+      <a href="https://openreview.net/forum?id=CqEHkct4Dm" target="_blank" rel="noopener">原文</a>
+      <button class="icon-btn" id="theme-toggle" title="切换深浅色" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<div class="container article-layout" id="top">
+  <aside class="toc">
+    <div class="toc-title">目录</div>
+    <ul>
+      <li class=""><a href="#abstract">摘要</a></li>
+<li class=""><a href="#s1">1 引言</a></li>
+<li class=""><a href="#s2">2 方法</a></li>
+<li class="sub"><a href="#s21">2.1 软匹配距离</a></li>
+<li class="sub"><a href="#s22">2.2 地形软匹配距离</a></li>
+<li class="sub"><a href="#s23">2.3 地形检验的零模型</a></li>
+<li class="sub"><a href="#s24">2.4 分解式编码模型</a></li>
+<li class=""><a href="#s3">3 结果</a></li>
+<li class="sub"><a href="#s31">3.1 合成调谐映射</a></li>
+<li class="sub"><a href="#s32">3.2 神经数据集中的地形</a></li>
+<li class="sub"><a href="#s33">3.3 特征地形与视网膜拓扑</a></li>
+<li class="sub"><a href="#s34">3.4 语义地形保守性</a></li>
+<li class="sub"><a href="#s35">3.5 发育模型</a></li>
+<li class=""><a href="#s4">4 讨论</a></li>
+<li class=""><a href="#refs">参考文献</a></li>
+    </ul>
+  </aside>
+
+  <article class="paper-article">
+    <header class="paper-header">
+      <div class="paper-breadcrumb"><a href="../index.html">好论文</a> / <a href="index.html">ICLR 2027 满分论文</a> / #33909</div>
+      <h1>地形软匹配距离（TSMD）：比较神经调谐空间组织的框架</h1>
+      <p class="orig-title">Topographic Soft Matching Distance (TSMD): A Framework for Comparing the Spatial Organization of Neural Tuning</p>
+      <div class="authors"><span class="author"><b>Anonymous authors (ICLR 2027 双盲评审)</b></span></div>
+      <p class="venue">ICLR 2027 投稿（双盲评审） · 评分：4, 4, 4（满分） · 投稿编号 #33909</p>
+      <div class="paper-links"><a href="https://openreview.net/forum?id=CqEHkct4Dm" target="_blank" rel="noopener">OpenReview 原文 ↗</a><a href="https://openreview.net/pdf/98e78382a643254a3cca0073d530a0ac4372fc6c.pdf" target="_blank" rel="noopener">英文 PDF ↗</a></div>
+    </header>
+    <div class="translator-note"><b>译者说明：</b>本译文依据 ICLR 2027 投稿 PDF（投稿编号 33909，评审 4/4/4 满分）全文翻译，章节、式 (1)、图 1–图 8 与参考文献均保持原文结构；配图由原始 PDF 以 3.5× 高清位图提取（含大量嵌入的神经映射位图，故以高清原图展示并支持点击放大，并支持点击放大查看）。原文为双盲评审稿，作者匿名。</div>
+        <section class="abstract-box" id="abstract">
+      <h2>摘要</h2>
+      <p>神经群体依据其功能调谐有序地分布在皮层组织上，但这种组织方式在个体之间的一致程度仍不清楚。已有工作通常把预定义的调谐变量（如朝向偏好或类别选择性）映射到皮层组织上，并往往通过目视检查来判断不同个体的映射是否相似。这对于复杂自然刺激下的响应尤为受限：此时调谐是高维的，相关轴可能未知或难以解释。本文提出地形软匹配距离（Topographic Soft-Matching Distance, TSMD），这是一个无需预先定义调谐特征、即可量化不同神经群体中高维调谐剖面空间排布相似程度的框架。TSMD 基于融合 Gromov–Wasserstein 最优传输扩展了软匹配距离<a class="footnote-ref" href="#ref-khosla2024">[Khosla &amp; Williams, 2024]</a>，在神经元之间寻找同时保持调谐相似性与相对空间几何的对应关系。它通过调节匹配更偏向「调谐相似神经元」还是「在另一群体中对应者具有相近空间间距的神经元对」来检验共享的地形组织，并将调谐一致性与一个把一个群体中调谐剖面在固定位置上打乱的零模型进行比较。在合成朝向图上验证 TSMD 后，我们将其应用于跨物种、跨皮层区域的神经记录：在猕猴 V1 与 V4 中发现个体间共享的地形组织，而在小鼠 V1 与猕猴颞下回（IT）记录中证据很少。在自然观看条件下采集的人类 fMRI 数据中，TSMD 揭示了跨个体保守的大尺度语义映射，且无法仅由局部平滑性解释。最后，在 V1 发育模型中，同一模型不同独立运行之间呈现共享地形组织，而不同发育规则的模型之间几乎无共享组织证据。这些结果确立了 TSMD 作为检验大脑与计算系统之间功能地形保守性的通用框架。</p>
+    </section>
+
+    <h2 id="s1">1 引言</h2>
+    <p>半个多世纪以来，神经科学家记录了神经调谐与皮层空间之间的系统性关系。经典地，地形组织指某个可解释的调谐变量在皮层上有规律地变化的映射，如初级视皮层的朝向风车<a class="footnote-ref" href="#ref-hubel1962">[Hubel &amp; Wiesel, 1962]</a><a class="footnote-ref" href="#ref-bonhoeffer1991">[Bonhoeffer &amp; Grinvald, 1991]</a>。更广义地，空间组织可指调谐相似的神经元倾向于彼此靠近，从而形成面部<a class="footnote-ref" href="#ref-kanwisher1997">[Kanwisher et al., 1997]</a><a class="footnote-ref" href="#ref-tsao2006">[Tsao et al., 2006]</a>、身体<a class="footnote-ref" href="#ref-downing2001">[Downing et al., 2001]</a>与场景<a class="footnote-ref" href="#ref-epstein1999">[Epstein et al., 1999]</a>的选择性斑块，或更一般地表现为响应相似度随皮层距离衰减<a class="footnote-ref" href="#ref-lee2019">[Lee &amp; DiCarlo, 2019]</a><a class="footnote-ref" href="#ref-margalit2024">[Margalit et al., 2024]</a>。听觉<a class="footnote-ref" href="#ref-reale1980">[Reale &amp; Imig, 1980]</a><a class="footnote-ref" href="#ref-formisano2003">[Formisano et al., 2003]</a>、内嗅<a class="footnote-ref" href="#ref-hafting2005">[Hafting et al., 2005]</a>与嗅觉皮层<a class="footnote-ref" href="#ref-brann2026">[Brann et al., 2026]</a>中也描述了相关组织。这些例子共同说明，地形反映了皮层组织的两个不同属性：邻近神经元倾向具有相似调谐，以及特定种类的调谐占据皮层上特定且系统关联的位置。</p>
+
+    <figure>
+      <div class="fig-frame">
+        <a class="zoom-link" href="../assets/iclr2027/33909/fig1.png" data-caption="图 1：地形软匹配距离（TSMD）（原始高清图，1408 × 525）" target="_blank" rel="noopener">
+          <img src="../assets/iclr2027/33909/fig1.png" alt="图 1：地形软匹配距离示意图">
+        </a>
+      </div>
+      <figcaption><b>图 1：</b>地形软匹配距离（Topographic Soft-Matching Distance）。同一组刺激呈现给两个神经系统 A 与 B，产生对连续变量（如朝向）的调谐，得到矩阵 <span class="mi">X</span> 与 <span class="mi">Y</span>。<span class="mi">TSMD<sub>ω</sub></span> 联合优化「调谐项」（仅按调谐软匹配神经元）与「几何项」（偏向保持空间距离的匹配，即对匹配对 <span class="mi">i ↔ j</span>、<span class="mi">i′ ↔ j′</span> 有 <span class="mi">d<sub>X</sub>(i, i′) → d<sub>Y</sub>(j, j′)</span>），二者由 <span class="mi">ω</span> 平衡。我们将 <span class="mi">TSMD<sub>ω</sub>(X, Y)</span> 与打乱对照 <span class="mi">TSMD<sub>ω</sub>(X, π(Y))</span> 比较，其中 <span class="mi">π(Y)</span> 保留 <span class="mi">Y</span> 的调谐分布但随机化位置。<span style="color:var(--ink-muted)">（原始 PDF 高清图，点击可放大）</span></figcaption>
+    </figure>
+
+    <p>现有文献大多通过预定义、可解释调谐属性的空间布局，或概括该布局的统计量来刻画地形，例如类别选择性斑块的平滑度与大小<a class="footnote-ref" href="#ref-margalit2024">[Margalit et al., 2024]</a><a class="footnote-ref" href="#ref-deb2025">[Deb et al., 2025]</a>、已知特征映射之间的空间关系<a class="footnote-ref" href="#ref-nauhaus2012">[Nauhaus et al., 2012]</a>，或响应相似度随皮层距离的衰减<a class="footnote-ref" href="#ref-lee2019">[Lee &amp; DiCarlo, 2019]</a><a class="footnote-ref" href="#ref-margalit2024">[Margalit et al., 2024]</a>。这些统计量只捕捉上述第一个属性（邻近神经元调谐相似），却无法说明特定调谐是否占据彼此一致的位置。例如距离衰减统计量对此毫无区分力：面部、身体、场景选择性斑块各自可以仍然紧密，但它们在皮层上的相对排布被重排，该统计量不会报告任何差异。个体映射之间的定性相似性以及这类反复出现的属性提示，功能地形的某些方面可能在个体间保守，但相似的汇总统计量并不意味着调谐的全局空间排布相似。这一缺口对自然刺激响应尤其重要：此时调谐高维，相关特征可能不易解释。我们仍缺少一个通用度量，能在不把组织简化为预定义调谐特征或映射统计量的前提下，衡量不同群体间调谐全局排布的对应程度（而不仅是局部平滑性）。</p>
+    <p>另一条文献线为跨系统比较神经表征提供了定量工具。中心核对齐（CKA）<a class="footnote-ref" href="#ref-kornblith2019">[Kornblith et al., 2019]</a>、表征相似性分析（RSA）<a class="footnote-ref" href="#ref-kriegeskorte2008">[Kriegeskorte et al., 2008]</a>与 Procrustes 形状距离<a class="footnote-ref" href="#ref-williams2021">[Williams et al., 2021]</a>比较群体响应几何，但对混合单个神经元响应的旋转不变。最优传输（OT）<a class="footnote-ref" href="#ref-peyre2019">[Peyré &amp; Cuturi, 2019]</a>方法根据神经元的响应剖面进行匹配以比较群体。软匹配距离<a class="footnote-ref" href="#ref-khosla2024">[Khosla &amp; Williams, 2024]</a>保持对单个调谐曲线的敏感性，同时对神经元排序不变；后续工作允许群体间的部分对应<a class="footnote-ref" href="#ref-kapoor2026">[Kapoor et al., 2026]</a>。这些方法比较不同规模群体间的调谐分布，但不考虑神经元位于何处。因此，无论是群体层面的几何相似性，还是单个调谐曲线之间的对应关系，都不足以确立调谐的空间排布是否共享。与本文最接近的是 Thual 等<a class="footnote-ref" href="#ref-thual2022">[Thual et al., 2022]</a>，他们使用非平衡融合 Gromov–Wasserstein（FGW）目标进行跨被试皮层表面的无地标配准；该方法假定存在对应关系，但并不检验这一点。我们则在介观尺度上应用 FGW，比较同一个脑区内跨个体的神经群体。</p>
+    <p>为填补这一缺口，我们提出地形软匹配距离（TSMD），联合比较神经群体的功能调谐与成对空间距离（见图 1）。我们将地形对应定义为：神经元能在保持空间关系的同时按其调谐被匹配的程度，且与群体的绝对位置无关。我们在合成朝向图上验证 TSMD，随后检验小鼠与猕猴视皮层、人类语义映射以及 V1 地形发育模型中的共享地形组织。这些分析共同超越了在单个系统内描述地形，转向检验调谐的相对空间组织是否跨系统保守。</p>
+
+    <h2 id="s2">2 方法</h2>
+    <p>考虑两个神经群体，其调谐矩阵（均值中心化、单位范数）分别为 <span class="mi"><span class="mi">X ∈ ℝ<sup>M×N<sub>x</sub></sup></span></span> 与 <span class="mi"><span class="mi">Y ∈ ℝ<sup>M×N<sub>y</sub></sup></span></span>，其中 <span class="mi">M</span> 为不同刺激条件数，<span class="mi"><span class="mi">N<sub>x</sub></span></span>、<span class="mi"><span class="mi">N<sub>y</sub></span></span> 为神经元数。每个神经元还有空间位置：<span class="mi">X</span> 中神经元 <span class="mi">i</span> 的位置 <span class="mi"><span class="mi">u<sub>i</sub> ∈ ℝ<sup>D</sup></span></span>，<span class="mi">Y</span> 中神经元 <span class="mi">j</span> 的位置 <span class="mi"><span class="mi">v<sub>j</sub> ∈ ℝ<sup>D</sup></span></span>；皮层薄片 <span class="mi"><span class="mi">D = 2</span></span>，三维脑空间位置（如 MNI 坐标）<span class="mi"><span class="mi">D = 3</span></span>。</p>
+
+    <h3 id="s21">2.1 软匹配距离</h3>
+    <p>在描述其地形对应版本之前，先回顾软匹配距离<a class="footnote-ref" href="#ref-khosla2024">[Khosla &amp; Williams, 2024]</a>。它把群体 <span class="mi">X</span> 与 <span class="mi">Y</span> 各自视为调谐曲线上的均匀经验测度，计算二者之间的最优传输代价 <span class="mi"><span class="mi">d<sub>T</sub>(X, Y) = min<sub>T ∈ U(N<sub>x</sub>, N<sub>y</sub>)</sub></span> ⟨T, C⟩<span class="mi"><sub>F</sub></span></span>，其中余弦代价 <span class="mi">C<sub>ij</sub> = 1 − ⟨<span class="mi">x<sub>i</sub>, y<sub>j</sub></span>⟩</span>，<span class="mi">⟨·, ·⟩<span class="mi"><sub>F</sub></span></span> 为 Frobenius 内积，<span class="mi"><span class="mi">U(N<sub>x</sub>, N<sub>y</sub>)</span></span> 为传输多胞形<a class="footnote-ref" href="#ref-deloera2013">[De Loera &amp; Kim, 2013]</a>：</p>
+    <span class="math">U(N<sub>x</sub>, N<sub>y</sub>) = { T ∈ ℝ<sub>≥0</sub><sup>N<sub>x</sub>×N<sub>y</sub></sup> : T1<sub>N<sub>y</sub></sub> = (1/N<sub>x</sub>)1<sub>N<sub>x</sub></sub>, T<sup>⊤</sup>1<sub>N<sub>x</sub></sub> = (1/N<sub>y</sub>)1<sub>N<sub>y</sub></sub> }. <span class="eqno">(1)</span></span>
+    <p>其均匀边缘为每个神经元分配相等质量，允许比较规模不等的群体。最优耦合对神经元索引的置换不变，却对混合单个神经元响应的表示轴旋转敏感——而 CKA 与 Procrustes 形状距离等旋转不变度量忽略这一点。此外，<span class="mi"><span class="mi">d<sub>T</sub></span></span> 具有真正的度量结构，已被证明有利于神经表征的下游分析<a class="footnote-ref" href="#ref-williams2021">[Williams et al., 2021]</a><a class="footnote-ref" href="#ref-lange2023">[Lange et al., 2023]</a>（如聚类）。然而其代价仅是调谐的函数：两个调谐曲线完全相同的群体，无论神经元在空间上如何排布，都会被赋予相同的耦合。TSMD 正是为解决这一局限而提出。</p>
+
+    <h3 id="s22">2.2 地形软匹配距离（TSMD）</h3>
+    <p>TSMD 通过软分配 <span class="mi"><span class="mi">T ∈ ℝ<sup>N<sub>x</sub>×N<sub>y</sub></sup></span></span> 用两个代价比较 <span class="mi">X</span> 与 <span class="mi">Y</span>。其一是与软匹配相同的余弦调谐代价 <span class="mi">C<sub>ij</sub> = 1 − ⟨<span class="mi">x<sub>i</sub>, y<sub>j</sub></span>⟩</span>，惩罚功能不相似神经元之间的匹配。其二是几何代价，比较群体内距离 <span class="mi"><span class="mi">d<sub>X</sub>(i, i</span>′<span class="mi">) =</span> ‖<span class="mi">u<sub>i</sub> − u<sub>i′</sub></span>‖<span class="mi"><sub>2</sub></span></span> 与 <span class="mi"><span class="mi">d<sub>Y</sub>(j, j</span>′<span class="mi">) =</span> ‖<span class="mi">v<sub>j</sub> − v<sub>j′</sub></span>‖<span class="mi"><sub>2</sub></span></span>，当耦合同时通过 <span class="mi">(i, j)</span> 与 <span class="mi">(i′, j′)</span> 传递质量时，以 <span class="mi">|<span class="mi">d<sub>X</sub>(i, i</span>′<span class="mi">) − d<sub>Y</sub>(j, j</span>′)|<span class="mi"><sup>2</sup></span></span> 惩罚差异。直观上，当 <span class="mi">X</span> 中相邻神经元匹配到 <span class="mi">Y</span> 中相邻神经元时，该代价较小；本质上它依赖两个神经群体的相对空间排布。实验中 <span class="mi">‖·‖</span> 取欧氏范数，也可采用其他生物学启发的距离，例如考虑脑回与脑沟的皮层表面测地距离。成对距离与取值于 <span class="mi">[0, 2]</span> 的调谐代价量纲不同，为此我们用每个群体的非对角平方距离中位数进行重标定，使两项处于可比量级、利于优化收敛；选用中位数是因为它对少数极端距离稳健，而均值或最大值会被其主导。</p>
+    <p>单一超参数 <span class="mi"><span class="mi">ω ∈ [0, 1]</span></span> 平衡两项代价，得到如下 TSMD 目标：</p>
+    <span class="math">L<sub>ω</sub>(T) = ω ∑<sub>i,j</sub> C<sub>ij</sub>T<sub>ij</sub> + (1 − ω) ∑<sub>i,i′,j,j′</sub> |d<sub>X</sub>(i, i′) − d<sub>Y</sub>(j, j′)|<sup>2</sup> T<sub>ij</sub>T<sub>i′j′</sub>,</span>
+    <p>在式 (1) 定义的传输多胞形 <span class="mi"><span class="mi">U(N<sub>x</sub>, N<sub>y</sub>)</span></span> 上最小化，记 <span class="mi">TSMD<sub>ω</sub>(X, Y) = min<sub>T ∈ U(N<sub>x</sub>, N<sub>y</sub>)</sub> L<sub>ω</sub>(T)</span>。简言之，边缘约束使每个神经元的质量分摊到其匹配对象上同时保持总质量守恒，因此群体规模可以不同。在该目标下，一对神经元只有在同时被两项偏爱时才会强耦合：既功能相似，又位于匹配的地形邻域中。</p>
+    <p>这一凸组合即融合 Gromov–Wasserstein 距离<a class="footnote-ref" href="#ref-vayer2020">[Vayer et al., 2020]</a>，也有助于确立 TSMD 的度量结构。在「调谐–位置群体」空间上，<span class="mi">TSMD<sub>ω</sub></span> 对称，且仅对同构群体取零（见 A7），即一个群体中的每个单元在另一群体中都有调谐与位置完全相同的对应单元；它只在相差一个常数因子的意义下满足三角不等式，因而是半度量<a class="footnote-ref" href="#ref-vayer2018">[Vayer et al., 2018, Proposition 5.3]</a>。当 <span class="mi"><span class="mi">ω = 0</span></span> 时几何项消失，<span class="mi"><span class="mi">L<sub>ω</sub></span></span> 精确退化为 2.1 节的软匹配距离，仅按调谐匹配神经元；反之 <span class="mi"><span class="mi">ω = 1</span></span> 时仅按空间排布匹配。在两个端点之间，TSMD 在调谐与地形保真度之间取得平衡。</p>
+
+    <h3 id="s23">2.3 地形检验的零模型</h3>
+    <p>我们不固定 <span class="mi"><span class="mi">ω</span></span>，而是在 <span class="mi">[0, 1)</span> 上扫描（排除 <span class="mi"><span class="mi">ω = 1</span></span>，因为几何项在该处可能产生退化、物理上不合理的解）。记 <span class="mi"><span class="mi">A(ω)</span></span> 为最优耦合 <span class="mi"><span class="mi">T(ω)</span></span> 下的统计量：耦合加权的匹配神经元对平均调谐相关，值越大表示在空间约束下功能对应越好。称 <span class="mi"><span class="mi">A(ω)</span></span> 为 TSMD 相似度，并以 <span class="mi">AUC = ∫<span class="mi"><sub>0</sub><sup>1</sup> A(ω) dω</span></span> 汇总。我们通过将调谐曲线重新指派到空间位置来构造置换零模型：它保持调谐分布但破坏空间–调谐配对。在打乱后的群体上重复扫描得到零曲线 <span class="mi">A<sub>null</sub>(ω)</span> 与面积 <span class="mi">AUC<sub>null</sub></span>。在 <span class="mi"><span class="mi">K = 15</span></span> 次重采样上评估显著性：群体内比较时每次划分把神经元分成两个不相交的半集，跨群体比较时每次各抽取两个群体的一半神经元；两种情形都在其中一个组的神经元位置上打乱调谐。对每个划分 <span class="mi">k</span>，计算配对差值 <span class="mi">Δ<sub>k</sub> = AUC<sub>k</sub> − AUC<sub>null,k</sub></span>；在无地形结构的零假设下它应接近零，用单侧 Wilcoxon 符号秩检验 <span class="mi"><span class="mi">{Δ<sub>k</sub>}<sub>k=1</sub><sup>K</sup></span></span> 是否大于零。原始 <span class="mi"><span class="mi">A(ω)</span></span> 依赖调谐维度与群体规模，因此我们通过 <span class="mi"><span class="mi">Δ<sub>k</sub></span></span> 而非其绝对值解释 TSMD：某个数据集的原始 AUC 更高，本身并不意味着其地形比其他数据集更保守。由于零模型保留了每个群体的调谐、采样密度与噪声，正的 <span class="mi"><span class="mi">Δ<sub>k</sub></span></span> 反映的是共享的空间组织。AUC 对各 <span class="mi"><span class="mi">ω</span></span> 等权，作为检验汇总；实践中建议完整扫描 <span class="mi"><span class="mi">ω</span></span> 并目视比较 <span class="mi"><span class="mi">A(ω)</span></span> 与 <span class="mi">A<sub>null</sub>(ω)</span> 在何处分离。附录 A2 验证了该零模型下仅靠局部平滑性不会产生假阳性。</p>
+
+    <h3 id="s24">2.4 分解式编码模型</h3>
+    <p>为分离神经元的特征调谐与感受野位置，我们采用 Klindt 等<a class="footnote-ref" href="#ref-klindt2017">[Klindt et al., 2017]</a>精神的分解式编码模型。每张图像经过冻结的、ImageNet 预训练的 VGG16 骨干<a class="footnote-ref" href="#ref-simonyan2015">[Simonyan &amp; Zisserman, 2015]</a>，得到所有电极共享的特征张量 <span class="mi"><span class="mi">F ∈ ℝ<sup>C×H×W</sup></span></span>。对每个电极 <span class="mi">n</span>，拟合一个读出，分解为空间掩膜 <span class="mi"><span class="mi">m<sub>n</sub> ∈ ℝ<sup>H×W</sup></span></span> 与特征权重向量 <span class="mi"><span class="mi">w<sub>n</sub> ∈ ℝ<sup>C</sup></span></span>，分别对应「在哪里（where）」与「是什么（what）」。预测响应为 <span class="mi"><span class="mi">r<sub>n</sub> = f(∑<sub>h,w</sub> m<sub>n</sub>[h, w]</span> ⟨<span class="mi">w<sub>n</sub>, F[:, h, w]</span>⟩)</span>，其中 <span class="mi">f(·)</span> 是保持预测响应非负的逐点输出非线性。掩膜在电极感受野上对 <span class="mi">F</span> 池化，<span class="mi"><span class="mi">w<sub>n</sub></span></span> 读出其调谐。我们固定骨干，仅拟合读出，扫描 VGG16 各层，为每个区域和猴子按电极平均的噪声校正留出相关选择最佳层。由于视网膜拓扑位置已被 <span class="mi"><span class="mi">m<sub>n</sub></span></span> 吸收，特征向量 <span class="mi"><span class="mi">w<sub>n</sub></span></span> 只携带去除位置后的调谐剖面。将特征权重堆叠为调谐矩阵 <span class="mi"><span class="mi">W ∈ ℝ<sup>C×N</sup></span></span>（<span class="mi">N</span> 个电极），并在其上计算 TSMD。</p>
+
+    <h2 id="s3">3 结果</h2>
+    <h3 id="s31">3.1 合成调谐映射</h3>
+    <p>为检验 TSMD 是否同时捕捉调谐与地形对应，我们在类似 V1 风车图的合成朝向图上验证它。合成图的真值结构已知，便于检验，构造见附录 A1。</p>
+
+    <figure>
+      <div class="fig-frame">
+        <a class="zoom-link" href="../assets/iclr2027/33909/fig2.png" data-caption="图 2：模拟朝向图的变换（原始高清图，1408 × 1068）" target="_blank" rel="noopener"><img src="../assets/iclr2027/33909/fig2.png" alt="图 2：模拟朝向图的变换"></a>
+      </div>
+      <figcaption><b>图 2：</b>模拟朝向图的变换。(A) 合成风车图经旋转、平移、随机置换与各向异性缩放（<span class="mi">s<sub>x</sub>/s<sub>y</sub> = 2</span>）。颜色表示偏好朝向 <span class="mi">θ ∈ [0, π)</span>。(B) 旋转与平移几乎保持 TSMD 相似度不变，而置换下的相似度随 <span class="mi">ω</span> 单调下降（<span class="mi">ω = 0</span>：仅调谐；<span class="mi">ω → 1</span>：仅几何）；各向异性缩放在大 <span class="mi">ω</span> 处下降，但仍高于置换图。<span style="color:var(--ink-muted)">（原始 PDF 高清图，点击可放大）</span></figcaption>
+    </figure>
+
+    <p>记 <span class="mi">X<sub>base</sub> ∈ ℝ<sup>M×N</sup></span> 为基础皮层薄片，含 <span class="mi">M</span> 个朝向与 <span class="mi">N</span> 个神经元。我们以选择性保持或破坏其调谐与空间组织的方式变换该基础图，并计算 <span class="mi">X<sub>base</sub></span> 与三族变换副本在 <span class="mi"><span class="mi">ω</span></span> 连续统上的 TSMD 相似度。第一类是两种刚体变换：平移（移动 <span class="mi"><span class="mi">(t<sub>x</sub>, t<sub>y</sub>)</span></span>）与绕中心旋转 <span class="mi"><span class="mi">θ</span></span>。二者都不改变神经元邻域及其调谐的相对组织，因此预期对齐度在 <span class="mi"><span class="mi">ω</span></span> 上几乎恒定（见 A7）。第二类为分离空间组织与调谐的影响而施加置换：给定随机置换 <span class="mi"><span class="mi">π : [N]</span> → [N]</span>，位置（或神经元）<span class="mi">i</span> 保持坐标，但被赋予神经元 <span class="mi"><span class="mi">π(i)</span></span> 的调谐，从而保留调谐剖面集合却破坏其空间组织。因此预期在 <span class="mi"><span class="mi">ω = 0</span></span>（纯功能匹配）时对齐度高，并随 <span class="mi"><span class="mi">ω</span> → 1</span>（纯空间匹配）单调下降。第三类为各向异性缩放：沿 <span class="mi">x</span>、<span class="mi">y</span> 轴以不同因子 <span class="mi"><span class="mi">s<sub>x</sub></span></span>、<span class="mi"><span class="mi">s<sub>y</sub></span></span> 拉伸薄片，同时保持每个神经元调谐不变；这保留各轴上的邻域但扭曲相对距离，故预期在大 <span class="mi"><span class="mi">ω</span></span> 处对齐度下降。图 2 展示了这些结果：旋转与平移使对齐度近乎恒定，置换使其随 <span class="mi"><span class="mi">ω</span></span> 单调下降，各向异性缩放介于两者之间。</p>
+
+    <h3 id="s32">3.2 神经数据集中的地形</h3>
+    <p>视皮层中调谐偏好的地形映射已知呈现刻板的空间模式，但个体内与个体间的相似程度仍缺乏良好量化。早期工作测量调谐与空间频率的自相关随绝对皮层距离的变化<a class="footnote-ref" href="#ref-nauhaus2012">[Nauhaus et al., 2012]</a>；近期的较多工作以偏好朝向的绝对成对差异随皮层距离刻画地形<a class="footnote-ref" href="#ref-ringach2016">[Ringach et al., 2016]</a><a class="footnote-ref" href="#ref-chang2020">[Chang et al., 2020]</a><a class="footnote-ref" href="#ref-ferreiro2021">[Ferreiro et al., 2021]</a><a class="footnote-ref" href="#ref-margalit2024">[Margalit et al., 2024]</a>。以下各节改将 TSMD 应用于小鼠与猕猴的多单位电生理记录。</p>
+
+    <h4>3.2.1 Allen 脑数据集</h4>
+    <figure>
+      <div class="fig-frame">
+        <a class="zoom-link" href="../assets/iclr2027/33909/fig3.png" data-caption="图 3：小鼠对内与跨对相似性与空间惩罚（原始高清图，1408 × 515）" target="_blank" rel="noopener"><img src="../assets/iclr2027/33909/fig3.png" alt="图 3：小鼠 V1 的 TSMD 相似性与置换零模型"></a>
+      </div>
+      <figcaption><b>图 3：</b>小鼠对内与跨对的相似性与空间惩罚。我们在神经元位置上打乱朝向调谐（零模型），发现原始模型的相似度在整个 <span class="mi">ω</span> 连续统上与零模型无法区分（<span class="mi">ω = 0</span>：仅调谐；<span class="mi">ω → 1</span>：仅几何）。<span style="color:var(--ink-muted)">（原始 PDF 高清图，点击可放大）</span></figcaption>
+    </figure>
+
+    <p>为检验小鼠 V1 的地形，我们使用 Allen 脑观测站（ABO）Visual Coding 数据集的双光子钙成像数据<a class="footnote-ref" href="#ref-devries2020">[de Vries et al., 2020]</a>，记录遗传鉴定兴奋性神经元对漂移光栅的胞体钙荧光<span class="mi"><sup>1</sup></span>。选取 10 只成像区域位于初级视皮层（VISp）的小鼠。对每个神经元，计算 8 个朝向各试次的平均 <span class="mi"><span class="mi">ΔF/F</span></span> 响应，得到每只小鼠的调谐矩阵 <span class="mi"><span class="mi">X ∈ ℝ<sup>8×N</sup></span></span>，空间坐标来自双光子视野（二维切向平面）。刺激参数、细胞筛选与预处理见附录 A3。我们观察到，小鼠对内与跨小鼠的相似度在整个 <span class="mi"><span class="mi">ω</span></span> 范围均与置换零模型无法区分（图 3），按 2.3 节的置换零模型得到 <span class="mi"><span class="mi">N = 10</span></span> 只小鼠内 <span class="mi"><span class="mi">p = 0.722</span></span>、跨小鼠 <span class="mi">p &gt; 0.999</span>。换言之，TSMD 在小鼠 V1 中未发现显著地形结构，这与广泛记录的「椒盐（salt-and-pepper）」组织一致<a class="footnote-ref" href="#ref-ohki2005">[Ohki et al., 2005]</a><a class="footnote-ref" href="#ref-ohki2007">[Ohki &amp; Reid, 2007]</a><a class="footnote-ref" href="#ref-bonin2011">[Bonin et al., 2011]</a>。这促使我们将分析扩展到已知具有柱状组织的物种，以检验该度量是否足够灵敏。</p>
+    <p class="fn-note"><b>1</b> 我们使用全视野漂移光栅，因为对空间结构自然场景的响应相关可能反映感受野重叠而非柱状特征组织。附录 A4 从实证上演示了这一混杂因素。</p>
+
+    <h4>3.2.2 THINGS 腹侧流放电数据</h4>
+    <figure>
+      <div class="fig-frame">
+        <a class="zoom-link" href="../assets/iclr2027/33909/fig4.png" data-caption="图 4：猕猴 V1 的地形结构（原始高清图，1408 × 1163）" target="_blank" rel="noopener"><img src="../assets/iclr2027/33909/fig4.png" alt="图 4：猕猴 V1 的 TSMD 结果"></a>
+      </div>
+      <figcaption><b>图 4：</b>猕猴 V1 的地形结构。（左、中）猴子 N 与 F 的猴内分半比较；（右）N 与 F 的跨猴比较。所有面板中，原始（蓝色）分数在整个 <span class="mi">ω</span> 范围均高于置换零模型（橙色）（<span class="mi">ω = 0</span>：仅调谐；<span class="mi">ω → 1</span>：仅几何），表明猴内与跨猴存在共享地形组织（对 AUC 差值做 Wilcoxon 符号秩检验）。误差带为各划分的标准误。<span style="color:var(--ink-muted)">（原始 PDF 高清图，点击可放大）</span></figcaption>
+    </figure>
+
+    <p>与小鼠不同，猕猴 V1 具有公认的朝向偏好柱状组织（如风车状结构），并已通过双光子成像广泛记录<a class="footnote-ref" href="#ref-ohki2006">[Ohki et al., 2006]</a><a class="footnote-ref" href="#ref-nauhaus2012">[Nauhaus et al., 2012]</a>。这构成我们的阳性对照：在已知存在地形之处，TSMD 应当检出。我们分析 THINGS Ventral Stream Spiking 数据集<a class="footnote-ref" href="#ref-papale2025">[Papale et al., 2025]</a>的多单位放电活动（MUA），数据来自两只猴子（N 与 F），每只在腹侧流三个区域 V1、V4 与颞下皮层（IT）植入 Utah 电极阵列。我们取对 THINGS 数据库<a class="footnote-ref" href="#ref-hebart2019">[Hebart et al., 2019]</a>中 22,248 张自然图像的归一化 MUA 响应作为调谐表征<span class="mi"><sup>2</sup></span>；电极在皮层表面的坐标由阵列植入图像获得（见附录 A5）。每个区域做两项分析：猴内检验与跨猴检验。猴内检验把一个区域的电极分为两半，计算二者之间的 TSMD，并与在电极位置上打乱调谐剖面得到的零模型比较；若该区域有地形结构，真实分半应高于零模型。跨猴检验直接计算猴子 N 与 F 群体之间的 TSMD，零模型通过在一只猴子内部打乱调谐指派构造；高于零模型表明两只猴子共享地形。</p>
+    <p class="fn-note"><b>2</b> 这需要细致解读：自然图像响应可能混淆特征调谐与感受野位置。我们通过分离空间与特征成分的分解式读出（3.3 节）以及棋盘格与子采样对照（降低对短程电极相关的敏感性，附录 A6）来处理这一问题。</p>
+    <p>在 V1 中，猴子 N（<span class="mi"><span class="mi">p = 3.1</span> × <span class="mi">10<sup>−5</sup></span></span>）与 F（<span class="mi"><span class="mi">p = 3.1</span> × <span class="mi">10<sup>−5</sup></span></span>）的猴内分数在所有 <span class="mi"><span class="mi">ω</span></span> 上均高于零模型，表明邻近电极对自然图像具有相似调谐（图 4）。我们通过打破感受野重叠的棋盘格与子采样对照进一步证明该信号不只是视网膜拓扑伪影（附录 A6）；将信号分解为「在哪里」与「是什么」成分后，定性与定量结果一致（见 3.3 节）。沿腹侧流层级向上，类似模式依然成立（图 5）。</p>
+
+    <figure>
+      <div class="fig-frame">
+        <a class="zoom-link" href="../assets/iclr2027/33909/fig5.png" data-caption="图 5：V4 与 IT 的地形结构（原始高清图，1408 × 1320）" target="_blank" rel="noopener"><img src="../assets/iclr2027/33909/fig5.png" alt="图 5：猕猴 V4 与 IT 的地形结构"></a>
+      </div>
+      <figcaption><b>图 5：</b>V4 与 IT 的地形结构。猕猴 V4 (A) 呈现局部且共享的地形，而 IT (B) 呈现局部但非共享的地形（<span class="mi">ω = 0</span>：仅调谐；<span class="mi">ω → 1</span>：仅几何）。(C) 用经典地形度量：调谐相关随皮层距离在所有区域均衰减。误差棒为 <span class="mi">N = 20</span> 个距离箱中电极对的标准误。<span style="color:var(--ink-muted)">（原始 PDF 高清图，点击可放大）</span></figcaption>
+    </figure>
+
+    <p>V4 与 IT 均表现出猴内地形（V4：<span class="mi"><span class="mi">p = 3.1</span> × <span class="mi">10<sup>−5</sup></span></span>；IT：<span class="mi"><span class="mi">p = 3.1</span> × <span class="mi">10<sup>−5</sup></span></span>）。图 5C 将我们的结果与标准距离衰减统计量<a class="footnote-ref" href="#ref-lee2019">[Lee &amp; DiCarlo, 2019]</a><a class="footnote-ref" href="#ref-margalit2024">[Margalit et al., 2024]</a>比较：计算电极对的调谐相关随其皮层距离的变化，所有皮层区域的调谐相关都随距离下降，与 TSMD 一致。该统计量只按每只猴子计算，因为不同猴子的电极不共享配准坐标系。值得注意的是，使用 TSMD 时 V4 也表现出跨猴共享结构（<span class="mi"><span class="mi">p = 3.1</span> × <span class="mi">10<sup>−5</sup></span></span>），而 IT 没有。鉴于 IT 解剖边界较模糊，我们提醒读者谨慎解读后一结果，该注意事项在 3.3 节讨论。</p>
+
+    <h3 id="s33">3.3 分离特征地形与视网膜拓扑</h3>
+    <p>3.2.2 节的猕猴结果依赖一个我们此前略过、现在直接处理的前提：自然图像响应既编码神经元偏好什么特征，也编码它注视视野中的何处。因此相邻电极可能仅因共享感受野位置、而非真正具有相似特征调谐，便呈现出相关响应。我们把特征选择性的空间组织称为<b>特征地形</b>，把感受野位置的空间组织称为<b>视网膜拓扑</b>。由于 TSMD 不区分二者，我们在分解式编码模型（2.4 节）的「是什么」成分上重新计算 TSMD，以干净地把猕猴信号归因于特征地形。</p>
+
+    <figure>
+      <div class="fig-frame">
+        <a class="zoom-link" href="../assets/iclr2027/33909/fig6.png" data-caption="图 6：去除视网膜拓扑后的特征地形（原始高清图，1408 × 823）" target="_blank" rel="noopener"><img src="../assets/iclr2027/33909/fig6.png" alt="图 6：分解式读出下的特征地形"></a>
+      </div>
+      <figcaption><b>图 6：</b>去除视网膜拓扑后的特征地形。(A) 冻结视觉骨干产生特征张量 <span class="mi">F</span>，经包含空间掩膜（「在哪里」）与特征权重（「是什么」）的分解式读出映射到每个电极。(B–C) 分别为 V1 与 V4 中特征权重向量的 TSMD（<span class="mi">ω = 0</span>：仅调谐；<span class="mi">ω → 1</span>：仅几何）。猴内与跨猴曲线均高于各自置换零模型，表明对应关系不能仅由共享感受野位置解释。线与阴影为各重采样的均值 ± SEM。<span style="color:var(--ink-muted)">（原始 PDF 高清图，点击可放大）</span></figcaption>
+    </figure>
+
+    <p>该分析仅在 TVSD 上进行，因其图像刺激足以估计感受野位置；Allen 自然场景集太小（118 张图），无法可靠估计「在哪里」成分。若猕猴信号是视网膜拓扑伪影，该对照应不再显著。相反，在分解式读出下，V1 与 V4 的猴内与跨猴地形依然存在，与原始 MUA 分析定性与定量一致（图 6）。</p>
+    <p><b>IT 跨猴结果。</b>分解式读出也限定了我们对 IT 结果的解读：在每只猴子内部，IT 具有地形组织，但这种组织在两只猴子间并不共享。我们不将此解读为反对经典 IT 组织的证据，因为与 V1、V4 不同，IT 缺乏用于跨动物电极坐标配准的解剖地标。因此跨猴检验需要同源采样，而此处无法保证。据我们所知，尚无数据集同时兼具 IT 功能定位与二维探针覆盖；最接近的 Triple-N 数据集<a class="footnote-ref" href="#ref-li2026">[Li et al., 2026]</a>每只动物仅沿单条 Neuropixels 轨迹记录 IT，无法进行此类比较。因此，我们把缺失的跨猴 IT 信号视为现有记录的局限，而非反对共享 IT 地形的证据。</p>
+
+    <h3 id="s34">3.4 语义地形在个体间保守</h3>
+    <figure>
+      <div class="fig-frame">
+        <a class="zoom-link" href="../assets/iclr2027/33909/fig7.png" data-caption="图 7：CNeuroMod 中保守的语义地形（原始高清图，1408 × 613）" target="_blank" rel="noopener"><img src="../assets/iclr2027/33909/fig7.png" alt="图 7：CNeuroMod 语义地形"></a>
+      </div>
+      <figcaption><b>图 7：</b>CNeuroMod 中保守的语义地形。(A) 投影到公共 RGB 基上的语义调谐；不可靠脑区为灰色。(B) 所有被试对在观测、全置换与 50-脑区平滑斑块条件下的 TSMD 曲线（<span class="mi">ω = 0</span>：仅调谐；<span class="mi">ω → 1</span>：仅几何）。结果使用各采样群体内中位数归一化的脑区间平方距离。线与阴影为 15 次重采样的均值 ± SEM。(C) 观测减零模型的 AUC；每一对被试均拒绝两种零模型（<span class="mi">q<sub>FDR</sub> &lt; 6.1 × 10<sup>−5</sup></span>）。<span style="color:var(--ink-muted)">（原始 PDF 高清图，点击可放大）</span></figcaption>
+    </figure>
+
+    <p>先前对叙事聆听期间 fMRI 的体素级编码研究产出了个体间定性相似的皮层语义映射<a class="footnote-ref" href="#ref-huth2016">[Huth et al., 2016]</a>。我们用 TSMD 在 CNeuroMod Friends 数据集<a class="footnote-ref" href="#ref-gifford2024">[Gifford et al., 2024]</a>的 4 名被试中定量检验这种表面保守性。利用观看叙事的语义嵌入，我们拟合岭回归编码模型预测每个 Schaefer-1000 脑区<a class="footnote-ref" href="#ref-schaefer2018">[Schaefer et al., 2018]</a>的响应：岭系数向量定义该脑区的语义调谐，其 MNI 质心定义皮层位置（见附录 A8）。在全部 6 对被试中，观测到的 TSMD AUC 同时超过「调谐–位置全置换」零模型与保守的「斑块」零模型（图 7；附录 A6）；在被试对、斑块尺度与零模型族上校正后所有比较仍显著（<span class="mi">q<sub>FDR</sub> &lt; 6.1 × <span class="mi">10<sup>−5</sup></span></span>），且对空间距离的不同缩放稳健（附录图 A9）。斑块零模型进一步表明该结果不能仅归因于局部 fMRI 平滑性。这些发现首次定量证明语义调谐的大尺度空间组织跨被试保守。</p>
+    <p>转录对话的嵌入可能与影片的视觉、声学特征及言语量共变。为评估其贡献，我们用岭回归对对话嵌入与 BOLD 响应同时校正视觉与声学特征、言语有无及文本长度，再用残差对话特征预测残差 BOLD 响应重新拟合编码模型。在全部 6 对被试中，所得映射的对应关系仍超过全置换与平滑斑块零模型（<span class="mi">q<sub>FDR</sub> &lt; 3.1 × <span class="mi">10<sup>−5</sup></span></span>；附录图 A7）。因此在控制这些协变量后，对话特征调谐的空间组织在个体间仍相似。由于协变量只捕捉影片的部分属性，这种共享组织在多大程度上反映语义调谐仍待进一步研究。我们还直接将 TSMD 应用于每个脑区的 BOLD 时间序列，6 对被试的对应关系再次超过两种零模型（<span class="mi">q<sub>FDR</sub> &lt; 1.6 × <span class="mi">10<sup>−4</sup></span></span>；附录图 A8），表明共享皮层组织在影片诱发响应本身中亦可见，独立于编码模型。</p>
+
+    <h3 id="s35">3.5 将 TSMD 应用于皮层地形的发育模型</h3>
+    <figure>
+      <div class="fig-frame">
+        <a class="zoom-link" href="../assets/iclr2027/33909/fig8.png" data-caption="图 8：自组织 V1 类映射上的 TSMD（原始高清图，1408 × 739）" target="_blank" rel="noopener"><img src="../assets/iclr2027/33909/fig8.png" alt="图 8：自组织 V1 类映射的 TSMD"></a>
+      </div>
+      <figcaption><b>图 8：</b>自组织 V1 类映射上的 TSMD。(A) 来自独立自组织映射（SOM）与弹性网络的朝向图。(B) 观测、全置换与斑块置换条件下的「仅柱状」TSMD 曲线（<span class="mi">ω = 0</span>：仅调谐；<span class="mi">ω → 1</span>：仅几何）。(C) 15 对独立映射的观测减零模型 AUC。<span style="color:var(--ink-muted)">（原始 PDF 高清图，点击可放大）</span></figcaption>
+    </figure>
+
+    <p>接下来我们将 TSMD 应用于计算模型产生的地形，检验独立发育实现是否收敛到共享空间组织，以及不同成图机制是否产生相关地形。我们使用长期被研究的 V1 类组织生成模型，考察视网膜拓扑与柱状特征映射如何从特征覆盖与皮层连续性的压力中涌现<a class="footnote-ref" href="#ref-durbin1990">[Durbin &amp; Mitchison, 1990]</a><a class="footnote-ref" href="#ref-obermayer1992">[Obermayer et al., 1992]</a><a class="footnote-ref" href="#ref-erwin1995">[Erwin et al., 1995]</a>。在自组织映射（SOM）中，二维薄片上的单元竞争表征采样到的视觉特征，更新获胜单元及其邻域产生兼顾特征覆盖与空间连续性的平滑映射<a class="footnote-ref" href="#ref-kohonen1982">[Kohonen, 1982]</a>；因此同一发育规则下不同随机种子可能把结构域与风车放在不同位置。我们从包含视网膜位置、周期朝向、眼别与空间频率的公共特征空间生成 96 张 SOM 映射，先把独立 SOM 实现彼此比较，再与通过不同优化平衡相同压力的弹性网络模型比较<a class="footnote-ref" href="#ref-durbin1990">[Durbin &amp; Mitchison, 1990]</a>。两种机制都产生了具有平滑视网膜拓扑、朝向风车、眼优势结构域与空间频率结构域的映射（附录 A9）。</p>
+    <p>为检验两种机制是否产生相似的柱状调谐排布，我们沿用 V1 分析中的原则：视网膜位置参与成图，但计算调谐相似度时仅使用朝向、眼优势与空间频率。我们在合并的 <span class="mi">24 × 24</span> 分辨率下比较所得映射，对照「破坏调谐–位置依赖的全置换零模型」与「保留局部平滑性但打乱调谐全局排布的斑块置换零模型」。独立 SOM 实现之间的对应大于全置换（<span class="mi"><span class="mi">q = 2.4</span> × <span class="mi">10<sup>−4</sup></span></span>）与斑块置换（<span class="mi"><span class="mi">q = 0.010</span></span>）零模型（图 8）。相比之下，SOM–弹性网络之间的对应超过全置换零模型（<span class="mi"><span class="mi">q = 0.0084</span></span>），但未超过斑块零模型（<span class="mi"><span class="mi">q = 0.319</span></span>）。因此，TSMD 揭示同一发育规则的不同实现间存在可复现的全局柱状组织（尽管布局不同），但未发现两种机制在一般局部平滑性之外共享全局组织的证据。这些实验展示了 TSMD 如何在不要求相同特征偏好出现在完全相同皮层位置的情况下，量化并比较发育模型产生的空间组织。</p>
+
+    <h2 id="s4">4 讨论</h2>
+    <p>我们提出地形软匹配距离（TSMD），这是一个联合依据功能调谐与相对空间组织比较神经群体的框架。在合成朝向图上，TSMD 对齐度在刚体变换下稳定、在置换下单调下降。在真实神经数据中，TSMD 复现了小鼠 V1 缺乏柱状组织的公认结论，检出猕猴 V1 与 V4 中显著的局部与共享组织（去除视网膜拓扑后依然存在）。在 IT 中，地形存在于每只猴子内部但不跨猴共享，我们将其归因于缺少兼具 IT 功能定位与二维探针覆盖的数据集，而非底层组织的缺失。在视皮层之外，TSMD 揭示了人类被试自然观看电影时语义调谐的大尺度保守组织。最后，在皮层组织的发育模型中，同一自组织规则的独立种子收敛到共享的全局柱状排布，而两种不同规则（SOM 与弹性网络）产生的映射仅在局部平滑性上一致、而非全局组织。这些结果说明，趋同地形是依赖物种、皮层区域以及模型中具体发育规则的复杂特征。TSMD 因而能够在生物与人工系统中判定关于此类组织何时、何地、为何涌现的不同假说。</p>
+    <p><b>局限。</b>TSMD 关于共享地形能确立什么，取决于零模型保留了空间组织的哪些方面，以及记录采样了皮层的哪些部分。斑块置换零模型保留斑块内部结构，但改变跨斑块边界与更长距离上的关系，因此显著结果仍可能反映其他共享空间统计量（如长程相关）。反之，若记录采样了皮层区域的不同部分，共享地形可能未被检出。这限制了我们对猕猴 IT 结果的解读：我们无法确立阵列在动物之间采样了同源组织。</p>
+    <p><b>未来方向。</b>在 TSMD 检出共享地形之处，下一步是识别哪些调谐方面在个体间重现。例如在人类语义皮层中，选择性打乱具有特定语义偏好的脑区位置，可揭示哪些脑区驱动了观测到的对应关系。在对应较弱之处（如猕猴 IT 数据），跨动物功能匹配区域的记录将直接检验调谐映射是否保守。除皮层映射之外，TSMD 尤其适合比较降维方法（如 PCA、t-SNE）如何把相同输入嵌入二维以及彼此之间的相对关系。</p>
+
+    <h2 id="refs">参考文献</h2>
+    <ol class="references">
+      <li id="ref-bonhoeffer1991"><span class="ref-num">[1]</span> Tobias Bonhoeffer and Amiram Grinvald. Iso-orientation domains in cat visual cortex are arranged in pinwheel-like patterns. Nature, 353(6343):429–431, 1991.</li>
+      <li id="ref-bonin2011"><span class="ref-num">[2]</span> Vincent Bonin, Mark H Histed, Sergey Yurgenson, and R Clay Reid. Local diversity and fine-scale organization of receptive fields in mouse visual cortex. Journal of Neuroscience, 31(50):18506–18521, 2011.</li>
+      <li id="ref-brann2026"><span class="ref-num">[3]</span> David H Brann, Tatsuya Tsukahara, Cyrus Tau, Dennis Kalloor, Rylin Lubash, Lakshanyaa Thamarai Kannan, Nell Klimpert, Mihaly Kollo, Martín Escamilla-Del-Arenal, Bogdan Bintu, et al. A spatial code governs olfactory receptor choice and aligns sensory maps in the nose and brain. Cell, 189(11):3358–3379, 2026.</li>
+      <li id="ref-chang2020"><span class="ref-num">[4]</span> Jes´us A Chang, David Whitney, and David Fitzpatrick. Experience-dependent reorganization drives development of a binocularly unified cortical representation of orientation. Neuron, 107(2):338–350, 2020.</li>
+      <li id="ref-deloera2013"><span class="ref-num">[5]</span> Jesús A De Loera and Edward D Kim. Combinatorics and geometry of transportation polytopes: An update. Discrete geometry and algebraic combinatorics, 625:37–76, 2013.</li>
+      <li id="ref-devries2020"><span class="ref-num">[6]</span> Saskia EJ de Vries, Jerome A Lecoq, Michael A Buice, Peter A Groblewski, Gabriel K Ocker, Michael Oliver, David Feng, Nicholas Cain, Peter Ledochowitsch, Daniel Millman, et al. A large-scale standardized physiological survey reveals functional organization of the mouse visual cortex. Nature neuroscience, 23(1):138–151, 2020.</li>
+      <li id="ref-deb2025"><span class="ref-num">[7]</span> Mayukh Deb, Mainak Deb, and Apurva Murty. Toponets: High performing vision and language models with brain-like topography. In International Conference on Learning Representations, vol. 2025, pp. 39099–39119, 2025.</li>
+      <li id="ref-downing2001"><span class="ref-num">[8]</span> Paul E Downing, Yuhong Jiang, Miles Shuman, and Nancy Kanwisher. A cortical area selective for visual processing of the human body. Science, 293(5539):2470–2473, 2001.</li>
+      <li id="ref-durbin1990"><span class="ref-num">[9]</span> Richard Durbin and Graeme Mitchison. A dimension reduction framework for understanding cortical maps. Nature, 343(6259):644–647, 1990.</li>
+      <li id="ref-epstein1999"><span class="ref-num">[10]</span> Russell Epstein, Alison Harris, Damian Stanley, and Nancy Kanwisher. The parahippocampal place area: Recognition, navigation, or encoding? Neuron, 23(1):115–125, 1999.</li>
+      <li id="ref-erwin1995"><span class="ref-num">[11]</span> Ed Erwin, Klaus Obermayer, and Klaus Schulten. Models of orientation and ocular dominance columns in the visual cortex: A critical comparison. Neural computation, 7(3):425–468, 1995.</li>
+      <li id="ref-ferreiro2021"><span class="ref-num">[12]</span> Dardo N Ferreiro, Sergio A Conde-Ocazionez, Joao HN Patriota, Lua C Souza, Moacir F Oliveira, Fred Wolf, and Kerstin E Schmidt. Spatial clustering of orientation preference in primary visual cortex of the large rodent agouti. Iscience, 24(1), 2021.</li>
+      <li id="ref-formisano2003"><span class="ref-num">[13]</span> Elia Formisano, Dae-Shik Kim, Francesco Di Salle, Pierre-Francois Van de Moortele, Kamil Ugurbil, and Rainer Goebel. Mirror-symmetric tonotopic maps in human primary auditory cortex. Neuron, 40(4):859–869, 2003.</li>
+      <li id="ref-gifford2024"><span class="ref-num">[14]</span> Alessandro T Gifford, Domenic Bersch, Marie St-Laurent, Basile Pinsard, Julie Boyle, Lune Bellec, Aude Oliva, Gemma Roig, and Radoslaw M Cichy. The algonauts project 2025 challenge: How the human brain makes sense of multimodal movies. arXiv preprint arXiv:2501.00504, 2024.</li>
+      <li id="ref-hafting2005"><span class="ref-num">[15]</span> Torkel Hafting, Marianne Fyhn, Sturla Molden, May-Britt Moser, and Edvard I Moser. Microstructure of a spatial map in the entorhinal cortex. Nature, 436(7052):801–806, 2005.</li>
+      <li id="ref-hebart2019"><span class="ref-num">[16]</span> Martin N Hebart, Adam H Dickter, Alexis Kidder, Wan Y Kwok, Anna Corriveau, Caitlin Van Wicklin, and Chris I Baker. Things: A database of 1,854 object concepts and more than 26,000 naturalistic object images. PloS one, 14(10):e0223792, 2019.</li>
+      <li id="ref-hubel1962"><span class="ref-num">[17]</span> DH Hubel and TN Wiesel. Receptive fields, binocular interaction and functional architecture in the cat's visual cortex. The Journal of Physiology, 160(1):106–154, 1962.</li>
+      <li id="ref-huth2016"><span class="ref-num">[18]</span> Alexander G Huth, Wendy A De Heer, Thomas L Griffiths, Frédéric E Theunissen, and Jack L Gallant. Natural speech reveals the semantic maps that tile human cerebral cortex. Nature, 532(7600):453–458, 2016.</li>
+      <li id="ref-kanwisher1997"><span class="ref-num">[19]</span> Nancy Kanwisher, Josh McDermott, and Marvin M Chun. The fusiform face area: a module in human extrastriate cortex specialized for face perception. The Journal of neuroscience, 17(11):5992–4311, 1997.</li>
+      <li id="ref-kapoor2026"><span class="ref-num">[20]</span> Chaitanya Kapoor, Alex H Williams, and Meenakshi Khosla. Partial soft-matching distance for neural representational comparison with partial unit correspondence. arXiv preprint arXiv:2602.19331, 2026.</li>
+      <li id="ref-khosla2024"><span class="ref-num">[21]</span> Meenakshi Khosla and Alex H Williams. Soft matching distance: A metric on neural representations that captures single-neuron tuning. In Proceedings of UniReps: the first workshop on unifying representations in neural models, pp. 326–341. PMLR, 2024.</li>
+      <li id="ref-klindt2017"><span class="ref-num">[22]</span> David Klindt, Alexander S Ecker, Thomas Euler, and Matthias Bethge. Neural system identification for large populations separating "what" and "where". Advances in neural information processing systems, 30, 2017.</li>
+      <li id="ref-kohonen1982"><span class="ref-num">[23]</span> Teuvo Kohonen. Self-organized formation of topologically correct feature maps. Biological cybernetics, 43(1):59–69, 1982.</li>
+      <li id="ref-kornblith2019"><span class="ref-num">[24]</span> Simon Kornblith, Mohammad Norouzi, Honglak Lee, and Geoffrey Hinton. Similarity of neural network representations revisited. In International conference on machine learning, pp. 3519–3529. PMLR, 2019.</li>
+      <li id="ref-kriegeskorte2008"><span class="ref-num">[25]</span> Nikolaus Kriegeskorte, Marieke Mur, and Peter A Bandettini. Representational similarity analysis—connecting the branches of systems neuroscience. Frontiers in systems neuroscience, 2:249, 2008.</li>
+      <li id="ref-lange2023"><span class="ref-num">[26]</span> Richard D Lange, Devin Kwok, Jordan Kyle Matelsky, Xinyue Wang, David Rolnick, and Konrad Kording. Deep networks as paths on the manifold of neural representations. In Topological, Algebraic and Geometric Learning Workshops 2023, pp. 102–133. PMLR, 2023.</li>
+      <li id="ref-lee2019"><span class="ref-num">[27]</span> Hyodong Lee and James J DiCarlo. Topographic deep artificial neural networks (tdanns) predict face selectivity topography in primate inferior temporal (it) cortex. arXiv preprint arXiv:1909.09847, 2019.</li>
+      <li id="ref-li2026"><span class="ref-num">[28]</span> Yipeng Li, Xieyi Liu, Wanru Li, Jia Yang, Baoqi Gong, Wei Jin, Zhengxin Gong, Kesheng Wang, Jingqiu Luo, Zishuo Zhao, et al. Triple-n dataset: large-scale fmri-guided dense recordings of nonhuman primate neural responses to natural scenes. Nature Neuroscience, pp. 1–13, 2026.</li>
+      <li id="ref-margalit2024"><span class="ref-num">[29]</span> Eshed Margalit, Hyodong Lee, Dawn Finzi, James J DiCarlo, Kalanit Grill-Spector, and Daniel LK Yamins. A unifying framework for functional organization in early and higher ventral visual cortex. Neuron, 112(14):2435–2451, 2024.</li>
+      <li id="ref-nauhaus2012"><span class="ref-num">[30]</span> Ian Nauhaus, Kristina J Nielsen, Anita A Disney, and Edward M Callaway. Orthogonal micro-organization of orientation and spatial frequency in primate primary visual cortex. Nature neuroscience, 15(12):1683–1690, 2012.</li>
+      <li id="ref-obermayer1992"><span class="ref-num">[31]</span> Klaus Obermayer, Gary G Blasdel, and Klaus Schulten. Statistical-mechanical analysis of self-organization and pattern formation during the development of visual maps. Physical Review A, 45(10):7568, 1992.</li>
+      <li id="ref-ohki2007"><span class="ref-num">[32]</span> Kenichi Ohki and R Clay Reid. Specificity and randomness in the visual cortex. Current opinion in neurobiology, 17(4):401–407, 2007.</li>
+      <li id="ref-ohki2005"><span class="ref-num">[33]</span> Kenichi Ohki, Sooyoung Chung, Yeang H Ch'ng, Prakash Kara, and R Clay Reid. Functional imaging with cellular resolution reveals precise micro-architecture in visual cortex. Nature, 433(7026):597–603, 2005.</li>
+      <li id="ref-ohki2006"><span class="ref-num">[34]</span> Kenichi Ohki, Sooyoung Chung, Prakash Kara, Mark Hübener, Tobias Bonhoeffer, and R Clay Reid. Highly ordered arrangement of single neurons in orientation pinwheels. Nature, 442(7105):925–928, 2006.</li>
+      <li id="ref-papale2025"><span class="ref-num">[35]</span> Paolo Papale, Feng Wang, Matthew W Self, and Pieter R Roelfsema. An extensive dataset of spiking activity to reveal the syntax of the ventral stream. Neuron, 113(4):539–553, 2025.</li>
+      <li id="ref-peyre2019"><span class="ref-num">[36]</span> Gabriel Peyré and Marco Cuturi. Computational optimal transport: With applications to data science. Now Foundations and Trends, 2019.</li>
+      <li id="ref-reale1980"><span class="ref-num">[37]</span> Richard A Reale and Thomas J Imig. Tonotopic organization in auditory cortex of the cat. Journal of Comparative Neurology, 192(2):265–291, 1980.</li>
+      <li id="ref-ringach2016"><span class="ref-num">[38]</span> Dario L Ringach, Patrick J Mineault, Elaine Tring, Nicholas D Olivas, Pablo Garcia-Junco-Clemente, and Joshua T Trachtenberg. Spatial clustering of tuning in mouse primary visual cortex. Nature communications, 7(1):12270, 2016.</li>
+      <li id="ref-schaefer2018"><span class="ref-num">[39]</span> Alexander Schaefer, Ru Kong, Evan M Gordon, Timothy O Laumann, Xi-Nian Zuo, Avram J Holmes, Simon B Eickhoff, and BT Thomas Yeo. Local-global parcellation of the human cerebral cortex from intrinsic functional connectivity mri. Cerebral cortex, 28(9):3095–3114, 2018.</li>
+      <li id="ref-simonyan2015"><span class="ref-num">[40]</span> Karen Simonyan and Andrew Zisserman. Very deep convolutional networks for large-scale image recognition. In 3rd International Conference on Learning Representations (ICLR 2015), 2015.</li>
+      <li id="ref-thual2022"><span class="ref-num">[41]</span> Alexis Thual, Quang Huy Tran, Tatiana Zemskova, Nicolas Courty, Rémi Flamary, Stanislas Dehaene, and Bertrand Thirion. Aligning individual brains with fused unbalanced gromov wasserstein. Advances in neural information processing systems, 35:21792–21804, 2022.</li>
+      <li id="ref-tsao2006"><span class="ref-num">[42]</span> Doris Y Tsao, Winrich A Freiwald, Roger BH Tootell, and Margaret S Livingstone. A cortical region consisting entirely of face-selective cells. Science, 311(5761):670–674, 2006.</li>
+      <li id="ref-vayer2018"><span class="ref-num">[43]</span> Titouan Vayer, Laetita Chapel, Rémi Flamary, Romain Tavenard, and Nicolas Courty. Fused gromov-wasserstein distance for structured objects: Theoretical foundations and mathematical properties. arXiv preprint arXiv:1811.02834, 2018.</li>
+      <li id="ref-vayer2020"><span class="ref-num">[44]</span> Titouan Vayer, Laetitia Chapel, Rémi Flamary, Romain Tavenard, and Nicolas Courty. Fused gromov-wasserstein distance for structured objects. Algorithms, 13(9):212, 2020.</li>
+      <li id="ref-williams2021"><span class="ref-num">[45]</span> Alex H Williams, Erin Kunz, Simon Kornblith, and Scott Linderman. Generalized shape metrics on neural representations. Advances in neural information processing systems, 34:4738–4750, 2021.</li>
+    </ol>
+
+    <div class="article-footer">
+      <span><a href="index.html">← 返回 ICLR 2027 满分论文目录</a></span>
+      <span>译文依据原始 PDF 全文翻译 · 配图取自原 PDF</span>
+    </div>
+  </article>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大查看" aria-hidden="true">
+  <button class="lb-close" id="lb-close" aria-label="关闭">×</button>
+  <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""></div>
+  <div class="lb-bar">
+    <span id="lb-caption"></span>
+    <span class="lb-tools">
+      <button id="lb-out" aria-label="缩小">−</button>
+      <span id="lb-zoom">100%</span>
+      <button id="lb-in" aria-label="放大">+</button>
+      <button id="lb-open" aria-label="在新标签页打开原图" title="在新标签页打开原图">↗</button>
+    </span>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>好论文 · Good Papers — ICLR 2027 满分论文中文译本</span>
+    <span><a href="https://github.com/wumingqi/good-papers" target="_blank" rel="noopener">GitHub 仓库 ↗</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var lb = document.getElementById('lightbox'), lbImg = document.getElementById('lb-img');
+  var lbCap = document.getElementById('lb-caption'), lbZoom = document.getElementById('lb-zoom');
+  var lbOpen = document.getElementById('lb-open'), scale = 1;
+  function setScale(s) { scale = Math.min(3, Math.max(0.5, Math.round(s * 100) / 100)); lbImg.style.setProperty('--lb-scale', scale); lbZoom.textContent = Math.round(scale * 100) + '%'; }
+  function closeLb() { lb.classList.remove('open'); lb.setAttribute('aria-hidden','true'); document.body.style.overflow=''; }
+  document.querySelectorAll('.zoom-link').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0) return;
+      e.preventDefault();
+      var src = a.getAttribute('href');
+      lbImg.src = src; lbImg.alt = (a.querySelector('img')||{}).alt || '';
+      lbCap.textContent = a.getAttribute('data-caption') || '';
+      lbOpen.onclick = function () { window.open(src, '_blank', 'noopener'); };
+      setScale(1); document.getElementById('lb-stage').scrollTop = 0;
+      lb.classList.add('open'); lb.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
+    });
+  });
+  document.getElementById('lb-close').addEventListener('click', closeLb);
+  document.getElementById('lb-in').addEventListener('click', function(){setScale(scale+0.25);});
+  document.getElementById('lb-out').addEventListener('click', function(){setScale(scale-0.25);});
+  lb.addEventListener('click', function(e){ if(e.target===lb || e.target.id==='lb-stage') closeLb(); });
+  document.addEventListener('keydown', function(e){
+    if(!lb.classList.contains('open')) return;
+    if(e.key==='Escape') closeLb();
+    if(e.key==='+'||e.key==='=') setScale(scale+0.25);
+    if(e.key==='-') setScale(scale-0.25);
+  });
+  var btn = document.getElementById('theme-toggle'), saved = localStorage.getItem('gp-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next); localStorage.setItem('gp-theme', next);
+  });
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function update() {
+    var idx = -1;
+    for (var i = 0; i < targets.length; i++) if (targets[i] && targets[i].getBoundingClientRect().top <= 140) idx = i;
+    links.forEach(function (a, j) { a.classList.toggle('active', j === idx); });
+  }
+  window.addEventListener('scroll', update, { passive: true }); update();
+})();
+</script>
+</body>
+</html>
