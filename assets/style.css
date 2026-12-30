@@ -510,9 +510,15 @@ tr.highlight td { background: var(--accent-soft); font-weight: 600; }
 .paper-table tbody tr.group-row td { border-top: 1px solid var(--ink); font-weight: 400; }
 .paper-table tbody tr.highlight td { background: transparent; }
 .paper-table td.best, .paper-table th.best, .paper-table b { font-weight: 700; }
-/* 表 3：分组列右侧竖线；表 4：列间竖线，与原论文一致 */
-.paper-table.table3 th:first-child, .paper-table.table3 td:first-child { border-right: 1px solid var(--ink); }
-.paper-table.table4 th:not(:first-child), .paper-table.table4 td:not(:first-child) { border-left: 1px solid var(--ink); }
+/* 分组表头下方的短横线（仅覆盖分组所跨列，booktabs 风格） */
+.paper-table th.group-head { border-bottom: 1px solid var(--ink); }
+/* ICLR 2027 译本：纯三线表 + 分组短横线，无竖线，分组标题行居中加粗且不加额外横线 */
+body.iclr2027-paper .paper-table tbody tr.group-row td { border-top: 0; text-align: center; font-weight: 700; }
+/* Attention Is All You Need 原表：表 3 分组列右侧竖线、表 4 列间竖线 */
+body:not(.iclr2027-paper) .paper-table.table3 th:first-child,
+body:not(.iclr2027-paper) .paper-table.table3 td:first-child { border-right: 1px solid var(--ink); }
+body:not(.iclr2027-paper) .paper-table.table4 th:not(:first-child),
+body:not(.iclr2027-paper) .paper-table.table4 td:not(:first-child) { border-left: 1px solid var(--ink); }
 @media (max-width: 700px) {
   .paper-table { font-size: 0.82rem; }
   .paper-table th, .paper-table td { padding: 2px 6px; }

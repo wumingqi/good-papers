@@ -26,7 +26,7 @@ def build(meta, toc, body):
 <meta name="description" content="ICLR 2027 满分论文《{e(meta['original_title'])}》全文中文译文，保持原文结构、公式、表格与配图。">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
-<body>
+<body class="iclr2027-paper">
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="../index.html"><span class="brand-mark">好</span><span>好论文 · Good Papers</span></a>
