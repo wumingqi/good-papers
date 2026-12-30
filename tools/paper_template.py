@@ -152,6 +152,7 @@ if __name__ == '__main__':
         prefix = 'p' + str(spec['id']) + '-s' + str(idx) + '-'
         s = re.sub(r'\bid="([^"]+)"', lambda x: 'id="' + prefix + x.group(1) + '"', s)
         s = re.sub(r'url\(#([^)]+)\)', lambda x: 'url(#' + prefix + x.group(1) + ')', s)
+        s = re.sub(r'(xlink:href|href)="#([^"]+)"', lambda x: x.group(1) + '="#' + prefix + x.group(2) + '"', s)
         s = s.replace('<svg ', '<svg class="svg-inline" role="img" ', 1)
         return s
     content = re.sub(r'\{\{SVG:([^}]+)\}\}', repl, content)
