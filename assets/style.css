@@ -510,8 +510,13 @@ tr.highlight td { background: var(--accent-soft); font-weight: 600; }
 .paper-table tbody tr.group-row td { border-top: 1px solid var(--ink); font-weight: 400; }
 .paper-table tbody tr.highlight td { background: transparent; }
 .paper-table td.best, .paper-table th.best, .paper-table b { font-weight: 700; }
-/* 分组表头下方的短横线（仅覆盖分组所跨列，booktabs 风格） */
-.paper-table th.group-head { border-bottom: 1px solid var(--ink); }
+/* 两级表头：分组名下方为彼此分开的短横线（booktabs \cmidrule，留间隙表示不同类别） */
+.paper-table.multi-head thead tr:first-child th { border-bottom: 0; }
+.paper-table th.group-head { position: relative; border-bottom: 0; }
+.paper-table th.group-head::after {
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: 0;
+  height: 1px; background: var(--ink);
+}
 /* ICLR 2027 译本：纯三线表 + 分组短横线，无竖线，分组标题行居中加粗且不加额外横线 */
 body.iclr2027-paper .paper-table tbody tr.group-row td { border-top: 0; text-align: center; font-weight: 700; }
 /* Attention Is All You Need 原表：表 3 分组列右侧竖线、表 4 列间竖线 */

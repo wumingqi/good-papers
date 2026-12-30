@@ -1242,7 +1242,7 @@
     <p>我们评估文档检索任务<a class="footnote-ref" href="#ref-arora2024b">[Arora et al., 2024b]</a>（表 2）：SWDE<a class="footnote-ref" href="#ref-hao2011">[Hao et al., 2011]</a> 与 FDA<a class="footnote-ref" href="#ref-arora2023">[Arora et al., 2023]</a> 分别测试网页与医疗报告抽取；SQuAD<a class="footnote-ref" href="#ref-rajpurkar2018">[Rajpurkar et al., 2018]</a>、TriviaQA<a class="footnote-ref" href="#ref-joshi2017">[Joshi et al., 2017]</a> 与 NQ<a class="footnote-ref" href="#ref-kwiatkowski2019">[Kwiatkowski et al., 2019]</a>、DROP<a class="footnote-ref" href="#ref-dua2019">[Dua et al., 2019]</a> 测试问答。两种 Integral 变体在两种规模下均较各自基线提升了平均检索准确率。</p>
 
     <div class="table-wrap paper-wrap">
-      <table class="paper-table table2">
+      <table class="paper-table multi-head table2">
         <caption><b>表 2：</b>六项真实检索任务的准确率（%，↑）。</caption>
         <thead>
           <tr><th class="left" rowspan="2">模型</th><th class="group-head" colspan="7">340M 参数 / 15B 词元</th><th class="group-head" colspan="7">1.3B 参数 / 100B 词元</th></tr>
@@ -1265,7 +1265,7 @@
     <p>我们使用 RULER<a class="footnote-ref" href="#ref-hsieh2024">[Hsieh et al., 2024]</a> 中的四项合成「大海捞针」任务评估长上下文检索，在相同 500 个样本/任务/上下文长度上评估 1.3B 模型（表 3）。S-NIAH-1/2 分别从重复文本/自然文本中检索数字；S-NIAH-3 从自然文本中检索 UUID；MK-NIAH-1 查询多组键值对之一。两种 Integral 变体均提升整体表现：Integral KDA 在几乎所有设定下追平或超过 KDA，在较难的 4K S-NIAH-3 与 MK-NIAH-1 上增益显著；Integral GDN-2 在部分设定下略低于 GDN-2，但改善了 4K S-NIAH-3，并在所有测试长度的 MK-NIAH-1 上取得尤其大的增益。</p>
 
     <div class="table-wrap paper-wrap">
-      <table class="paper-table table3">
+      <table class="paper-table multi-head table3">
         <caption><b>表 3：</b>大海捞针任务准确率（%，↑）。</caption>
         <thead>
           <tr><th class="left" rowspan="2">模型</th><th class="group-head" colspan="4">S-NIAH-1</th><th class="group-head" colspan="4">S-NIAH-2</th><th class="group-head" colspan="3">S-NIAH-3</th><th class="group-head" colspan="3">MK-NIAH-1</th></tr>
@@ -1287,7 +1287,7 @@
     <p>我们使用 1.3B 模型在英文 LongBench<a class="footnote-ref" href="#ref-bai2024">[Bai et al., 2024]</a> 任务上评估长上下文理解，涵盖问答、摘要、少样本学习与代码补全。采用 LM Evaluation Harness<a class="footnote-ref" href="#ref-gao2023">[Gao et al., 2023]</a>、贪心解码、16K 词元上下文预算及默认提示与截断，报告官方任务分数的均值。两种 Integral 变体在 LongBench 上均取得强劲的整体表现（表 4）。</p>
 
     <div class="table-wrap paper-wrap">
-      <table class="paper-table table4">
+      <table class="paper-table multi-head table4">
         <caption><b>表 4：</b>LongBench 任务分数（↑）。</caption>
         <thead>
           <tr><th class="left" rowspan="2">模型</th><th class="group-head" colspan="3">单文档问答</th><th class="group-head" colspan="3">多文档问答</th><th class="group-head" colspan="3">摘要</th><th class="group-head" colspan="3">少样本</th><th class="group-head" colspan="2">代码</th><th rowspan="2">Avg.</th></tr>
@@ -2898,7 +2898,7 @@
     <p>我们在 B300 上以批量大小 8 比较 1.3B 模型在不同上下文长度下的解码内存与逐词元延迟（表 5）。内存由架构计算得出，延迟通过 CUDA graph replay 测量（不含 prefill）。循环模型的两项开销随上下文长度几乎恒定，而 Transformer++ 随 KV 缓存增长需要不断增加内存与计算。积分状态带来少量内存开销并增加逐词元延迟，但仍保持同样的上下文长度伸缩特性。</p>
 
     <div class="table-wrap paper-wrap">
-      <table class="paper-table table5">
+      <table class="paper-table multi-head table5">
         <caption><b>表 5：</b>不同上下文长度下的解码内存与逐词元延迟。</caption>
         <thead><tr><th class="left" rowspan="2">模型</th><th class="group-head" colspan="3">内存（GiB）</th><th class="group-head" colspan="3">延迟（ms）</th></tr>
           <tr><th>4K</th><th>16K</th><th>64K</th><th>4K</th><th>16K</th><th>64K</th></tr></thead>
@@ -3030,7 +3030,7 @@
     <p>基于 KDA 的 340M 模型，我们比较标量与逐通道的读出门 <span class="mi"><span class="bf">γ</span></span> 与积分门 <span class="mi"><span class="bf">λ</span></span>；所有变体共享相同的初始门值与 4 节训练设置，评估语言建模、常识推理与真实检索。</p>
 
     <div class="table-wrap paper-wrap">
-      <table class="paper-table table6">
+      <table class="paper-table multi-head table6">
         <caption><b>表 6：</b>标量门与逐通道门对比。S：标量；C：逐通道。</caption>
         <thead>
           <tr><th rowspan="2">γ</th><th rowspan="2">λ</th><th class="group-head" colspan="12">语言建模与常识推理</th><th class="group-head" colspan="7">真实检索</th></tr>
