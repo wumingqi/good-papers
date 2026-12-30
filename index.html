@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>好论文 · Good Papers — 个人论文收藏与中文译本</title>
+<meta name="description" content="个人精选论文收藏：持续收录喜欢的论文中文译本与原版，附原文结构、公式与高清配图。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark">好</span><span>好论文 · Good Papers</span></a>
+    <nav class="nav">
+      <a href="index.html" class="active">首页</a>
+      <a href="#collection">论文收藏</a>
+      <a href="#about">关于</a>
+      <a href="https://github.com/wumingqi/good-papers" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="icon-btn" id="theme-toggle" title="切换深浅色" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-kicker">A Personal Paper Shelf</div>
+    <h1>把值得反复读的论文，<br><em>好好读一遍</em></h1>
+    <p class="lead">这里收录我喜欢的论文：中文译本与原版并存。译文尽量保持原文的章节、公式、表格与配图，方便对照阅读，也方便随时回来看。</p>
+    <div class="hero-stats" id="stats"></div>
+  </section>
+
+  <section class="section" id="featured-section" style="padding-top:0;">
+    <div class="section-head">
+      <h2>最新译作</h2>
+      <span class="hint">Featured</span>
+    </div>
+    <div id="featured"></div>
+  </section>
+
+  <section class="section" id="collection">
+    <div class="section-head">
+      <h2>论文收藏</h2>
+      <span class="hint" id="count-hint"></span>
+    </div>
+    <div class="controls">
+      <div class="filters" id="filters"></div>
+      <input class="search" id="search" type="search" placeholder="搜索标题、作者或标签…" aria-label="搜索论文">
+    </div>
+    <div class="paper-grid" id="paper-grid"></div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="section-head">
+      <h2>关于这个站点</h2>
+      <span class="hint">About</span>
+    </div>
+    <p style="color:var(--ink-soft);max-width:720px;margin:0;">
+      本站点由 GitHub Pages 托管，源码公开在 <a href="https://github.com/wumingqi/good-papers" target="_blank" rel="noopener">wumingqi/good-papers</a>。
+      后续新增论文时，将把中文译本或原版 PDF 放入对应目录，并在 <code>papers.js</code> 中追加一条记录，首页即自动展示。
+      译文中的配图均从原始 PDF 提取或矢量导出，以保证清晰度。
+    </p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>好论文 · Good Papers — 个人论文收藏与中文译本</span>
+    <span><a href="https://github.com/wumingqi/good-papers" target="_blank" rel="noopener">GitHub 仓库 ↗</a></span>
+  </div>
+</footer>
+
+<script src="papers.js"></script>
+<script>
+(function () {
+  var papers = (window.GOOD_PAPERS && window.GOOD_PAPERS.papers) || [];
+  var typeLabel = { translation: "中文译文", original: "原版论文", note: "阅读笔记" };
+  var defaultLinkLabel = { translation: "阅读中文译文", original: "阅读原版", note: "阅读笔记" };
+  var activeFilter = "all";
+  var query = "";
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function extLinks(p) {
+    var out = [];
+    if (p.source) out.push('<a href="' + esc(p.source) + '" target="_blank" rel="noopener">原文页面 ↗</a>');
+    if (p.pdf) out.push('<a href="' + esc(p.pdf) + '" target="_blank" rel="noopener">英文 PDF ↗</a>');
+    return out.join("");
+  }
+
+  // Stats
+  var translations = papers.filter(function (p) { return p.type === "translation"; }).length;
+  var years = papers.map(function (p) { return p.year; }).filter(Boolean);
+  var minYear = years.length ? Math.min.apply(null, years) : null;
+  var maxYear = years.length ? Math.max.apply(null, years) : null;
+  var yearRange = minYear === null ? "—" : (minYear === maxYear ? String(minYear) : minYear + "–" + maxYear);
+  document.getElementById("stats").innerHTML =
+    '<div class="stat"><strong>' + papers.length + '</strong><span>篇收录</span></div>' +
+    '<div class="stat"><strong>' + translations + '</strong><span>篇中文译文</span></div>' +
+    '<div class="stat"><strong>' + yearRange + '</strong><span>论文年份</span></div>';
+
+  // Featured
+  var featured = papers.filter(function (p) { return p.featured; });
+  if (!featured.length) featured = papers.slice(0, 1);
+  document.getElementById("featured").innerHTML = featured.map(function (p) {
+    var art = p.cover ? '<div class="featured-art"><img src="' + esc(p.cover) + '" alt="' + esc(p.title) + ' 配图"><span class="art-caption">原文配图 · Figure from the paper</span></div>' : '';
+    return '<div class="featured">' +
+      '<div class="featured-body">' +
+        '<span class="featured-tag">' + esc(typeLabel[p.type] || "论文") + ' · ' + esc(p.venue || p.year) + '</span>' +
+        '<h3>' + esc(p.title) + '</h3>' +
+        (p.originalTitle ? '<p class="en-title">' + esc(p.originalTitle) + '</p>' : '') +
+        '<p class="desc">' + esc(p.summary) + '</p>' +
+        '<div class="featured-meta">' +
+          (p.authors ? '<span>作者：' + esc(p.authors.split(",").slice(0, 3).join(",").trim()) + ' 等</span>' : '') +
+          (p.date ? '<span>收录：' + esc(p.date) + '</span>' : '') +
+        '</div>' +
+        '<div class="btn-row">' +
+          (p.link ? '<a class="btn btn-primary" href="' + esc(p.link) + '">' + esc(p.linkLabel || defaultLinkLabel[p.type] || "阅读全文") + ' →</a>' : '') +
+          (p.pdf ? '<a class="btn btn-ghost" href="' + esc(p.pdf) + '" target="_blank" rel="noopener">英文 PDF ↗</a>' : '') +
+          (p.source ? '<a class="btn btn-ghost" href="' + esc(p.source) + '" target="_blank" rel="noopener">原文页面 ↗</a>' : '') +
+        '</div>' +
+      '</div>' + art +
+    '</div>';
+  }).join("");
+
+  // Filters
+  var types = ["all"];
+  papers.forEach(function (p) { if (types.indexOf(p.type) < 0) types.push(p.type); });
+  document.getElementById("filters").innerHTML = types.map(function (t) {
+    var label = t === "all" ? "全部" : (typeLabel[t] || t);
+    return '<button class="chip' + (t === "all" ? " active" : "") + '" data-type="' + esc(t) + '">' + esc(label) + '</button>';
+  }).join("");
+
+  function render() {
+    var q = query.trim().toLowerCase();
+    var list = papers.filter(function (p) {
+      if (activeFilter !== "all" && p.type !== activeFilter) return false;
+      if (!q) return true;
+      var hay = [p.title, p.originalTitle, p.authors, p.summary, p.venue, (p.tags || []).join(" ")].join(" ").toLowerCase();
+      return hay.indexOf(q) >= 0;
+    }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+
+    document.getElementById("count-hint").textContent = "共 " + list.length + " 篇";
+    document.getElementById("paper-grid").innerHTML = list.length ? list.map(function (p) {
+      return '<div class="paper-card">' +
+        '<div class="card-top">' +
+          '<span class="lang-badge' + (p.type === "translation" ? " zh" : "") + '">' + esc(typeLabel[p.type] || "论文") + '</span>' +
+          '<span class="card-date">' + esc(p.date || p.year || "") + '</span>' +
+        '</div>' +
+        '<h3>' + (p.link ? '<a href="' + esc(p.link) + '">' + esc(p.title) + '</a>' : esc(p.title)) + '</h3>' +
+        (p.originalTitle ? '<p class="sub">' + esc(p.originalTitle) + '</p>' : '') +
+        '<p class="summary">' + esc(p.summary) + '</p>' +
+        '<div class="tags">' + (p.tags || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join("") + '</div>' +
+        '<div class="card-links">' +
+          (p.link ? '<a href="' + esc(p.link) + '">' + esc(p.linkLabel || defaultLinkLabel[p.type] || "阅读全文") + ' →</a>' : '') +
+          extLinks(p) +
+        '</div>' +
+      '</div>';
+    }).join("") : '<div class="empty">没有匹配的论文，换个关键词试试。</div>';
+  }
+
+  document.getElementById("filters").addEventListener("click", function (e) {
+    var btn = e.target.closest(".chip");
+    if (!btn) return;
+    activeFilter = btn.getAttribute("data-type");
+    Array.prototype.forEach.call(this.querySelectorAll(".chip"), function (c) { c.classList.remove("active"); });
+    btn.classList.add("active");
+    render();
+  });
+  document.getElementById("search").addEventListener("input", function (e) { query = e.target.value; render(); });
+  render();
+
+  // Theme toggle
+  var btn = document.getElementById("theme-toggle");
+  var saved = localStorage.getItem("gp-theme");
+  if (saved) document.documentElement.setAttribute("data-theme", saved);
+  btn.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("gp-theme", next);
+  });
+})();
+</script>
+</body>
+</html>

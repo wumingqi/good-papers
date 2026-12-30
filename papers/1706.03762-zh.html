@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注意力就是你所需的一切 — Attention Is All You Need（中文译文）</title>
+<meta name="description" content="Vaswani 等《Attention Is All You Need》（1706.03762）全文中文译文，保留原文结构、公式、表格与高清配图。">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">好</span><span>好论文 · Good Papers</span></a>
+    <nav class="nav">
+      <a href="../index.html">首页</a>
+      <a href="#top" class="active">中文译文</a>
+      <a href="https://www.alphaxiv.org/abs/1706.03762" target="_blank" rel="noopener">原文</a>
+      <button class="icon-btn" id="theme-toggle" title="切换深浅色" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<div class="container article-layout" id="top">
+  <aside class="toc">
+    <div class="toc-title">目录</div>
+    <ul>
+      <li><a href="#abstract">摘要</a></li>
+      <li><a href="#s1">1 引言</a></li>
+      <li><a href="#s2">2 背景</a></li>
+      <li><a href="#s3">3 模型架构</a></li>
+      <li class="sub"><a href="#s31">3.1 编码器与解码器栈</a></li>
+      <li class="sub"><a href="#s32">3.2 注意力</a></li>
+      <li class="sub"><a href="#s33">3.3 逐位置前馈网络</a></li>
+      <li class="sub"><a href="#s34">3.4 词嵌入与 Softmax</a></li>
+      <li class="sub"><a href="#s35">3.5 位置编码</a></li>
+      <li><a href="#s4">4 为何使用自注意力</a></li>
+      <li><a href="#s5">5 训练</a></li>
+      <li><a href="#s6">6 结果</a></li>
+      <li><a href="#s7">7 结论</a></li>
+      <li><a href="#ack">致谢</a></li>
+      <li><a href="#refs">参考文献</a></li>
+      <li><a href="#appendix">附录：注意力可视化</a></li>
+    </ul>
+  </aside>
+
+  <article class="paper-article">
+    <header class="paper-header">
+      <div class="paper-breadcrumb"><a href="../index.html">好论文</a> / 中文译文 / arXiv:1706.03762</div>
+      <h1>注意力就是你所需的一切</h1>
+      <p class="orig-title">Attention Is All You Need</p>
+      <div class="authors">
+        <span class="author"><b>Ashish Vaswani*</b><small>Google Brain · avaswani@google.com</small></span>
+        <span class="author"><b>Noam Shazeer*</b><small>Google Brain · noam@google.com</small></span>
+        <span class="author"><b>Niki Parmar*</b><small>Google Research · nikip@google.com</small></span>
+        <span class="author"><b>Jakob Uszkoreit*</b><small>Google Research · jakob@google.com</small></span>
+        <span class="author"><b>Llion Jones*</b><small>Google Research · llion@google.com</small></span>
+        <span class="author"><b>Aidan N. Gomez*†</b><small>University of Toronto · aidan@cs.toronto.edu</small></span>
+        <span class="author"><b>Łukasz Kaiser*</b><small>Google Brain · lukaszkaiser@google.com</small></span>
+        <span class="author"><b>Illia Polosukhin*‡</b><small>illia.polosukhin@gmail.com</small></span>
+      </div>
+      <p class="venue">第 31 届神经信息处理系统大会（NIPS 2017），美国加利福尼亚州长滩 · 依据 arXiv:1706.03762v7 全文翻译</p>
+      <div class="paper-links">
+        <a href="https://www.alphaxiv.org/abs/1706.03762" target="_blank" rel="noopener">alphaXiv 页面 ↗</a>
+        <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">arXiv 原文 ↗</a>
+        <a href="https://arxiv.org/pdf/1706.03762" target="_blank" rel="noopener">英文 PDF ↗</a>
+        <a href="https://github.com/tensorflow/tensor2tensor" target="_blank" rel="noopener">官方代码 ↗</a>
+      </div>
+    </header>
+
+    <div class="translator-note">
+      <b>译者说明：</b>本译文依据 arXiv:1706.03762v7 完整翻译，章节编号、公式编号、图表与参考文献均保持原文结构；配图由原始 PDF 直接提取（图 1、图 2 为原始高清位图，图 3–图 5 为矢量图）。原文 6.1 节英法任务 BLEU 记为 41.0，而摘要与表 2 记为 41.8，此处遵照原文保留，供读者留意。
+    </div>
+
+    <section class="abstract-box" id="abstract">
+      <h2>摘要</h2>
+      <p>主流的序列转换模型基于复杂的循环神经网络或卷积神经网络，并采用编码器–解码器结构。性能最好的模型还会通过注意力机制将编码器与解码器连接起来。我们提出了一种新的简单网络架构——Transformer，它完全基于注意力机制，彻底摒弃了循环与卷积。在两项机器翻译任务上的实验表明，这些模型在质量上更优，同时具有更高的可并行性，且训练所需时间显著更少。我们的模型在 WMT 2014 英译德翻译任务上取得了 28.4 的 BLEU 分数，比包括集成模型在内的已有最佳结果高出 2 BLEU 以上。在 WMT 2014 英译法翻译任务上，我们的模型在 8 块 GPU 上训练 3.5 天后，建立了 41.8 的单模型最新最优 BLEU 分数，仅为文献中最佳模型训练成本的一小部分。我们通过将 Transformer 成功应用于英语成分句法分析（无论使用大规模还是受限训练数据），表明它能很好地泛化到其他任务。</p>
+    </section>
+
+    <p class="fn-note">
+      <b>*</b> 同等贡献，署名顺序随机。Jakob 提出用自注意力替代 RNN 并启动了评估该想法的工作；Ashish 与 Illia 设计并实现了最初的 Transformer 模型，并深度参与了本工作的方方面面；Noam 提出了缩放点积注意力、多头注意力与无参数位置表示，几乎参与了每一个细节；Niki 在原始代码库与 tensor2tensor 中设计、实现、调优并评估了无数模型变体；Llion 也探索了新的模型变体，负责初始代码库以及高效推理与可视化；Łukasz 与 Aidan 投入大量时间设计并实现了 tensor2tensor 的各个部分，取代了早期代码库，大幅提升了结果并显著加速了我们的研究。<br>
+      <b>†</b> 该工作完成于 Google Brain 期间。<br>
+      <b>‡</b> 该工作完成于 Google Research 期间。
+    </p>
+
+    <h2 id="s1">1 引言</h2>
+    <p>循环神经网络，尤其是长短期记忆网络<a class="footnote-ref" href="#ref-13">[13]</a>与门控循环网络<a class="footnote-ref" href="#ref-7">[7]</a>，在语言建模与机器翻译等序列建模与转换问题中，已被公认为最先进的方法<a class="footnote-ref" href="#ref-35">[35, 2, 5]</a>。此后，大量工作持续推动着循环语言模型与编码器–解码器架构的边界<a class="footnote-ref" href="#ref-38">[38, 24, 15]</a>。</p>
+    <p>循环模型通常沿输入与输出序列的符号位置分解计算。将位置对齐到计算时间步，它们依据前一隐状态 h<sub>t−1</sub> 与位置 t 的输入生成隐状态序列 h<sub>t</sub>。这种固有的顺序性排除了在单个训练样本内部进行并行化的可能；当序列较长时，这一点尤为关键，因为显存限制使跨样本批处理受限。近期工作通过分解技巧<a class="footnote-ref" href="#ref-21">[21]</a>与条件计算<a class="footnote-ref" href="#ref-32">[32]</a>在计算效率上取得了显著提升，后者同时改善了模型性能。然而，顺序计算这一根本约束依然存在。</p>
+    <p>注意力机制已成为各类任务中优秀序列建模与转换模型不可或缺的组成部分，它使得建模依赖关系时不必考虑其在输入或输出序列中的距离<a class="footnote-ref" href="#ref-2">[2, 19]</a>。不过，除少数例外<a class="footnote-ref" href="#ref-27">[27]</a>，此类注意力机制都是与循环网络结合使用的。</p>
+    <p>在本文中，我们提出 Transformer——一种摒弃循环、完全依赖注意力机制来捕捉输入与输出之间全局依赖关系的模型架构。Transformer 允许显著更高的并行化，并且仅在 8 块 P100 GPU 上训练 12 小时，即可达到当时翻译质量的最新最优水平。</p>
+
+    <h2 id="s2">2 背景</h2>
+    <p>减少顺序计算的目标也是 Extended Neural GPU<a class="footnote-ref" href="#ref-16">[16]</a>、ByteNet<a class="footnote-ref" href="#ref-18">[18]</a> 与 ConvS2S<a class="footnote-ref" href="#ref-9">[9]</a> 的基础；这些模型都以卷积神经网络为基本构件，并行计算所有输入与输出位置的隐表示。在这些模型中，关联任意两个输入或输出位置信号所需的运算次数随位置间距离增长：ConvS2S 为线性增长，ByteNet 为对数增长。这使得学习远距离位置之间的依赖更加困难<a class="footnote-ref" href="#ref-12">[12]</a>。在 Transformer 中，这一开销被降为常数次运算，但代价是由于对注意力加权位置取平均而降低了有效分辨率；我们通过 3.2 节所述的多头注意力（Multi-Head Attention）来抵消这一影响。</p>
+    <p>自注意力（Self-Attention，有时也称内注意力 intra-attention）是一种将同一序列中不同位置相互关联、以计算该序列表示的注意力机制。自注意力已成功应用于多种任务，包括阅读理解、抽象式摘要、文本蕴涵以及学习任务无关的句子表示<a class="footnote-ref" href="#ref-4">[4, 27, 28, 22]</a>。</p>
+    <p>端到端记忆网络基于循环式注意力机制，而非序列对齐的循环结构，并已在简单语言问答与语言建模任务上表现出良好性能<a class="footnote-ref" href="#ref-34">[34]</a>。</p>
+    <p>据我们所知，Transformer 是首个完全依赖自注意力来计算输入与输出表示、而不使用序列对齐 RNN 或卷积的转换模型。以下各节将描述 Transformer、阐述自注意力的动机，并讨论它相较于<a class="footnote-ref" href="#ref-17">[17, 18]</a>与<a class="footnote-ref" href="#ref-9">[9]</a>等模型的优势。</p>
+
+    <h2 id="s3">3 模型架构</h2>
+    <p>大多数具有竞争力的神经序列转换模型都采用编码器–解码器结构<a class="footnote-ref" href="#ref-5">[5, 2, 35]</a>。在这里，编码器将符号表示的输入序列 (x<sub>1</sub>, ..., x<sub>n</sub>) 映射为连续表示序列 z = (z<sub>1</sub>, ..., z<sub>n</sub>)。给定 z，解码器随后一次生成一个元素的输出符号序列 (y<sub>1</sub>, ..., y<sub>m</sub>)。在每一步中，模型都是自回归的<a class="footnote-ref" href="#ref-10">[10]</a>：生成下一个符号时，会将此前已生成的符号作为额外输入。</p>
+
+    <figure>
+      <div class="fig-frame"><img src="../assets/figures/figure1-transformer.png" alt="Transformer 模型架构图"></div>
+      <figcaption><b>图 1：</b>Transformer —— 模型架构。</figcaption>
+    </figure>
+
+    <p>Transformer 遵循这一总体架构：编码器与解码器均由堆叠的自注意力层与逐位置全连接层构成，分别如图 1 左、右两半部分所示。</p>
+
+    <h3 id="s31">3.1 编码器与解码器栈</h3>
+    <p><b>编码器：</b>编码器由 N = 6 个相同层堆叠而成。每层有两个子层：第一个是多头自注意力机制，第二个是简单的逐位置全连接前馈网络。我们在每个子层周围采用残差连接<a class="footnote-ref" href="#ref-11">[11]</a>，随后进行层归一化<a class="footnote-ref" href="#ref-1">[1]</a>。也就是说，每个子层的输出为 LayerNorm(x + Sublayer(x))，其中 Sublayer(x) 是该子层自身实现的函数。为便于这些残差连接，模型中所有子层以及词嵌入层均产生维度为 d<sub>model</sub> = 512 的输出。</p>
+    <p><b>解码器：</b>解码器同样由 N = 6 个相同层堆叠而成。除了编码器层中的两个子层之外，解码器还插入了第三个子层，对编码器栈的输出执行多头注意力。与编码器类似，我们在每个子层周围采用残差连接，随后进行层归一化。此外，我们修改了解码器栈中的自注意力子层，以防止某个位置关注到后续位置。这种掩码机制，加上输出词嵌入整体右移一个位置，确保位置 i 的预测只能依赖于位置小于 i 的已知输出。</p>
+
+    <h3 id="s32">3.2 注意力</h3>
+    <p>注意力函数可以描述为：将一个查询（query）与一组键值对（key-value pairs）映射为一个输出，其中查询、键、值与输出均为向量。输出是各值的加权和，其中分配给每个值的权重由查询与对应键的相容性函数计算得到。</p>
+
+    <figure>
+      <div class="fig-frame fig-pair">
+        <div><img src="../assets/figures/figure2-scaled-dot-product.png" alt="缩放点积注意力"></div>
+        <div><img src="../assets/figures/figure2-multi-head.png" alt="多头注意力"></div>
+      </div>
+      <figcaption><b>图 2：</b>（左）缩放点积注意力。（右）多头注意力由若干并行运行的注意力层组成。</figcaption>
+    </figure>
+
+    <h4>3.2.1 缩放点积注意力</h4>
+    <p>我们将这种特定注意力称为“缩放点积注意力”（Scaled Dot-Product Attention，见图 2）。输入为维度 d<sub>k</sub> 的查询与键，以及维度 d<sub>v</sub> 的值。我们计算查询与所有键的点积，各自除以 √d<sub>k</sub>，再施加 softmax 函数以得到各值的权重。</p>
+    <p>在实践中，我们同时对一组查询计算注意力函数，将其打包为矩阵 Q；键与值也分别打包为矩阵 K 与 V。输出矩阵计算如下：</p>
+    <span class="math">Attention(Q, K, V ) = softmax(<span class="frac"><span class="num">QK<sup>T</sup></span><span class="den"><span class="sqrt"><span class="sur">√</span><span class="rad">d<sub>k</sub></span></span></span></span>)V <span class="eqno">(1)</span></span>
+    <p>两种最常用的注意力函数是加性注意力<a class="footnote-ref" href="#ref-2">[2]</a>与点积（乘性）注意力。点积注意力与我们的算法完全相同，只是少了 1/√d<sub>k</sub> 这一缩放因子。加性注意力使用带单个隐层的前馈网络计算相容性函数。尽管二者在理论复杂度上相近，但点积注意力在实践中快得多、也更节省空间，因为它可以利用高度优化的矩阵乘法代码实现。</p>
+    <p>当 d<sub>k</sub> 较小时，两种机制表现相近；但当 d<sub>k</sub> 较大时，未缩放的点积注意力不如加性注意力<a class="footnote-ref" href="#ref-3">[3]</a>。我们推测，当 d<sub>k</sub> 较大时，点积的量级会变大，将 softmax 推入梯度极小的区域<a class="footnote-ref" href="#fn4">⁴</a>。为抵消这一效应，我们将点积乘以 1/√d<sub>k</sub> 进行缩放。</p>
+    <p class="fn-note" id="fn4"><b>⁴</b> 为说明点积为何会变大，假设 q 与 k 的各分量是均值为 0、方差为 1 的独立随机变量。则它们的点积 q · k = ∑<sub>i=1</sub><sup>d<sub>k</sub></sup> q<sub>i</sub>k<sub>i</sub> 的均值为 0、方差为 d<sub>k</sub>。</p>
+
+    <h4>3.2.2 多头注意力</h4>
+    <p>我们不再对维度为 d<sub>model</sub> 的键、值和查询执行单一注意力函数，而是发现：用不同的、可学习的线性投影将查询、键和值分别投影 h 次到 d<sub>k</sub>、d<sub>k</sub> 与 d<sub>v</sub> 维，是有益的。在这些投影后的查询、键和值上，我们并行执行注意力函数，各得到 d<sub>v</sub> 维输出；随后将这些输出拼接并再做一次投影，得到最终结果，如图 2 所示。</p>
+    <p>多头注意力使模型能够联合关注不同位置、不同表示子空间中的信息。若只有一个注意力头，平均化会抑制这种能力。</p>
+    <span class="math">MultiHead(Q, K, V ) = Concat(head<sub>1</sub>, ..., head<sub>h</sub>)W<sup>O</sup><br>
+      其中 head<sub>i</sub> = Attention(QW<sub>i</sub><sup>Q</sup>, KW<sub>i</sub><sup>K</sup>, VW<sub>i</sub><sup>V</sup>)</span>
+    <p>其中各投影为参数矩阵 W<sub>i</sub><sup>Q</sup> ∈ ℝ<sup>d<sub>model</sub>×d<sub>k</sub></sup>、W<sub>i</sub><sup>K</sup> ∈ ℝ<sup>d<sub>model</sub>×d<sub>k</sub></sup>、W<sub>i</sub><sup>V</sup> ∈ ℝ<sup>d<sub>model</sub>×d<sub>v</sub></sup> 以及 W<sup>O</sup> ∈ ℝ<sup>h d<sub>v</sub>×d<sub>model</sub></sup>。</p>
+    <p>本文中采用 h = 8 个并行注意力层（即 8 个头）。对每个头，取 d<sub>k</sub> = d<sub>v</sub> = d<sub>model</sub>/h = 64。由于每个头的维度缩小，其总计算成本与全维度的单头注意力相近。</p>
+
+    <h4>3.2.3 注意力在本模型中的应用</h4>
+    <p>Transformer 以三种不同方式使用多头注意力：</p>
+    <ul>
+      <li>在“编码器–解码器注意力”层中，查询来自解码器的前一层，而记忆的键与值来自编码器的输出。这使解码器中的每个位置都能关注输入序列中的所有位置，模拟了诸如<a class="footnote-ref" href="#ref-38">[38, 2, 9]</a>等序列到序列模型中典型的编码器–解码器注意力机制。</li>
+      <li>编码器包含自注意力层。在自注意力层中，所有键、值与查询都来自同一处，即编码器前一层的输出。编码器中的每个位置都能关注编码器前一层的所有位置。</li>
+      <li>类似地，解码器中的自注意力层允许解码器中的每个位置关注解码器中直至（含）该位置的所有位置。我们必须阻止解码器中的向左信息流动，以保持自回归性质。我们在缩放点积注意力内部实现这一点：将 softmax 输入中对应非法连接的所有值掩码掉（设为 −∞）。参见图 2。</li>
+    </ul>
+
+    <h3 id="s33">3.3 逐位置前馈网络</h3>
+    <p>除注意力子层外，编码器与解码器的每一层还包含一个全连接前馈网络，它被独立且相同地作用于每个位置。该网络由两次线性变换及其中间的 ReLU 激活构成：</p>
+    <span class="math">FFN(x) = max(0, xW<sub>1</sub> + b<sub>1</sub>)W<sub>2</sub> + b<sub>2</sub> <span class="eqno">(2)</span></span>
+    <p>尽管这些线性变换在不同位置上是共享的，但不同层之间使用不同参数。也可以将其描述为两个核大小为 1 的卷积。输入与输出维度为 d<sub>model</sub> = 512，中间层维度为 d<sub>ff</sub> = 2048。</p>
+
+    <h3 id="s34">3.4 词嵌入与 Softmax</h3>
+    <p>与其他序列转换模型类似，我们使用可学习的词嵌入将输入词元与输出词元转换为维度为 d<sub>model</sub> 的向量。我们还使用常规的可学习线性变换与 softmax 函数，将解码器输出转换为预测的下一个词元概率。在我们的模型中，两个词嵌入层与 softmax 前的线性变换共享同一个权重矩阵，类似<a class="footnote-ref" href="#ref-30">[30]</a>。在词嵌入层中，我们将这些权重乘以 √d<sub>model</sub>。</p>
+
+    <div class="table-wrap">
+      <table>
+        <caption><b>表 1：</b>不同层类型的最大路径长度、每层复杂度与最少顺序操作数。n 为序列长度，d 为表示维度，k 为卷积核大小，r 为受限自注意力中的邻域大小。</caption>
+        <thead><tr>
+          <th class="left">层类型</th><th>每层复杂度</th><th>顺序操作数</th><th>最大路径长度</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="left">自注意力</td><td>O(n<sup>2</sup> · d)</td><td>O(1)</td><td>O(1)</td></tr>
+          <tr><td class="left">循环层</td><td>O(n · d<sup>2</sup>)</td><td>O(n)</td><td>O(n)</td></tr>
+          <tr><td class="left">卷积层</td><td>O(k · n · d<sup>2</sup>)</td><td>O(1)</td><td>O(log<sub>k</sub>(n))</td></tr>
+          <tr><td class="left">自注意力（受限）</td><td>O(r · n · d)</td><td>O(1)</td><td>O(n/r)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="s35">3.5 位置编码</h3>
+    <p>由于我们的模型不包含循环与卷积，为了让模型利用序列的顺序信息，必须注入关于序列中各词元相对位置或绝对位置的某些信息。为此，我们在编码器与解码器栈底部的输入词嵌入上加上“位置编码”。位置编码与词嵌入具有相同的维度 d<sub>model</sub>，因而二者可以直接相加。位置编码有多种选择，包括可学习的与固定的<a class="footnote-ref" href="#ref-9">[9]</a>。</p>
+    <p>在本文中，我们使用不同频率的正弦与余弦函数：</p>
+    <span class="math">PE<sub>(pos, 2i)</sub> = sin(pos / 10000<sup>2i/d<sub>model</sub></sup>)<br>
+      PE<sub>(pos, 2i+1)</sub> = cos(pos / 10000<sup>2i/d<sub>model</sub></sup>)</span>
+    <p>其中 pos 为位置，i 为维度。即位置编码的每一维都对应一条正弦曲线，其波长构成从 2π 到 10000 · 2π 的几何级数。我们之所以选择该函数，是因为我们假设它能让模型更容易地学会按相对位置进行关注：对于任意固定偏移 k，PE<sub>pos+k</sub> 都可表示为 PE<sub>pos</sub> 的线性函数。</p>
+    <p>我们也尝试了使用可学习的位置嵌入<a class="footnote-ref" href="#ref-9">[9]</a>来替代，发现两种版本的结果几乎完全一致（见表 3 第 (E) 行）。我们选择正弦版本，是因为它可能使模型能够外推到比训练时更长的序列长度。</p>
+
+    <h2 id="s4">4 为何使用自注意力</h2>
+    <p>在本节中，我们将自注意力层与常用于把一个变长符号表示序列 (x<sub>1</sub>, ..., x<sub>n</sub>) 映射为等长序列 (z<sub>1</sub>, ..., z<sub>n</sub>)（其中 x<sub>i</sub>, z<sub>i</sub> ∈ ℝ<sup>d</sup>）的循环层与卷积层在多个方面进行比较，典型场景是序列转换模型编码器或解码器中的隐层。为说明采用自注意力的动机，我们考虑三项期望指标。</p>
+    <p>其一是每层的总计算复杂度。其二是可并行化的计算量，以所需的最少顺序操作数衡量。</p>
+    <p>其三是网络中长程依赖之间的路径长度。学习长程依赖是许多序列转换任务中的关键挑战。影响学习此类依赖能力的一个关键因素是前向与反向信号在网络中必须穿越的路径长度。输入与输出序列中任意两个位置之间的路径越短，学习长程依赖就越容易<a class="footnote-ref" href="#ref-12">[12]</a>。因此，我们还比较了由不同层类型构成的网络中任意两个输入与输出位置之间的最大路径长度。</p>
+    <p>如表 1 所示，自注意力层以常数次顺序执行的操作连接所有位置，而循环层需要 O(n) 次顺序操作。在计算复杂度方面，当序列长度 n 小于表示维度 d 时，自注意力层比循环层更快；在机器翻译领域当前最优模型所使用的句子表示（如词片<a class="footnote-ref" href="#ref-38">[38]</a>与字节对<a class="footnote-ref" href="#ref-31">[31]</a>表示）中，这往往正是常见情形。为提升涉及极长序列任务的计算性能，可将自注意力限制为只关注以对应输出位置为中心、大小为 r 的邻域。这会使最大路径长度增加到 O(n/r)。我们计划在未来工作中进一步研究这一方法。</p>
+    <p>核宽 k &lt; n 的单个卷积层无法连接所有输入与输出位置对。要做到这一点，在连续核的情况下需要 O(n/k) 个卷积层堆叠，在膨胀卷积<a class="footnote-ref" href="#ref-18">[18]</a>的情况下需要 O(log<sub>k</sub>(n)) 个，从而增加网络中任意两位置之间最长路径的长度。卷积层通常比循环层昂贵 k 倍；不过可分离卷积<a class="footnote-ref" href="#ref-6">[6]</a>可将复杂度大幅降至 O(k · n · d + n · d<sup>2</sup>)。即便 k = n，可分离卷积的复杂度也等同于一个自注意力层与一个逐位置前馈层的组合——这正是我们模型所采用的方案。</p>
+    <p>作为附带好处，自注意力有望带来更具可解释性的模型。我们检查了模型中的注意力分布，并在附录中给出并讨论示例。不仅各个注意力头明显学会了执行不同任务，其中许多头还表现出与句子的句法及语义结构相关的行为。</p>
+
+    <h2 id="s5">5 训练</h2>
+    <p>本节描述模型的训练方案。</p>
+
+    <h3>5.1 训练数据与批处理</h3>
+    <p>我们在标准 WMT 2014 英德数据集上训练，该数据集包含约 450 万句对。句子使用字节对编码<a class="footnote-ref" href="#ref-3">[3]</a>进行编码，源语言与目标语言共享约 37000 个词元的词表。对于英法任务，我们使用了规模大得多的 WMT 2014 英法数据集，包含 3600 万句，并采用 32000 词片的词表切分词元<a class="footnote-ref" href="#ref-38">[38]</a>。句对按近似序列长度分批组合。每个训练批次包含约 25000 个源词元与 25000 个目标词元的句对。</p>
+
+    <h3>5.2 硬件与训练计划</h3>
+    <p>我们在一台配备 8 块 NVIDIA P100 GPU 的机器上训练模型。对于采用全文所述超参的基础模型，每步训练约耗时 0.4 秒；基础模型共训练 100000 步，约 12 小时。对于大模型（见表 3 最后一行），每步耗时 1.0 秒，共训练 300000 步（3.5 天）。</p>
+
+    <h3>5.3 优化器</h3>
+    <p>我们使用 Adam 优化器<a class="footnote-ref" href="#ref-20">[20]</a>，取 β<sub>1</sub> = 0.9、β<sub>2</sub> = 0.98、ε = 10<sup>−9</sup>。训练过程中按下式调整学习率：</p>
+    <span class="math">lrate = d<sub>model</sub><sup>−0.5</sup> · min(step_num<sup>−0.5</sup>, step_num · warmup_steps<sup>−1.5</sup>) <span class="eqno">(3)</span></span>
+    <p>这对应于：前 warmup_steps 个训练步中学习率线性上升，此后按步数的平方根倒数成比例下降。我们取 warmup_steps = 4000。</p>
+
+    <h3>5.4 正则化</h3>
+    <p>训练中我们采用三种正则化方式：</p>
+
+    <div class="table-wrap">
+      <table>
+        <caption><b>表 2：</b>Transformer 在英译德与英译法 newstest2014 测试上以更低的训练成本取得了优于此前最优模型的 BLEU 分数。</caption>
+        <thead><tr>
+          <th class="left" rowspan="2">模型</th>
+          <th colspan="2">BLEU</th>
+          <th colspan="2">训练成本（FLOPs）</th>
+        </tr><tr>
+          <th>EN-DE</th><th>EN-FR</th><th>EN-DE</th><th>EN-FR</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="left">ByteNet <a href="#ref-18">[18]</a></td><td>23.75</td><td></td><td></td><td></td></tr>
+          <tr><td class="left">Deep-Att + PosUnk <a href="#ref-39">[39]</a></td><td></td><td>39.2</td><td></td><td>1.0 · 10<sup>20</sup></td></tr>
+          <tr><td class="left">GNMT + RL <a href="#ref-38">[38]</a></td><td>24.6</td><td>39.92</td><td>2.3 · 10<sup>19</sup></td><td>1.4 · 10<sup>20</sup></td></tr>
+          <tr><td class="left">ConvS2S <a href="#ref-9">[9]</a></td><td>25.16</td><td>40.46</td><td>9.6 · 10<sup>18</sup></td><td>1.5 · 10<sup>20</sup></td></tr>
+          <tr><td class="left">MoE <a href="#ref-32">[32]</a></td><td>26.03</td><td>40.56</td><td>2.0 · 10<sup>19</sup></td><td>1.2 · 10<sup>20</sup></td></tr>
+          <tr><td class="left">Deep-Att + PosUnk 集成 <a href="#ref-39">[39]</a></td><td></td><td>40.4</td><td></td><td>8.0 · 10<sup>20</sup></td></tr>
+          <tr><td class="left">GNMT + RL 集成 <a href="#ref-38">[38]</a></td><td>26.30</td><td>41.16</td><td>1.8 · 10<sup>20</sup></td><td>1.1 · 10<sup>21</sup></td></tr>
+          <tr><td class="left">ConvS2S 集成 <a href="#ref-9">[9]</a></td><td>26.36</td><td>41.29</td><td>7.7 · 10<sup>19</sup></td><td>1.2 · 10<sup>21</sup></td></tr>
+          <tr><td class="left">Transformer（基础模型）</td><td>27.3</td><td>38.1</td><td>3.3 · 10<sup>18</sup></td><td></td></tr>
+          <tr class="highlight"><td class="left">Transformer（big）</td><td>28.4</td><td>41.8</td><td>2.3 · 10<sup>19</sup></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><b>残差 Dropout：</b>我们对每个子层的输出施加 dropout<a class="footnote-ref" href="#ref-33">[33]</a>，在其与子层输入相加并被归一化之前。此外，在编码器与解码器栈中，我们对词嵌入与位置编码之和也施加 dropout。对于基础模型，取丢弃率 P<sub>drop</sub> = 0.1。</p>
+    <p><b>标签平滑：</b>训练中我们采用值为 ε<sub>ls</sub> = 0.1 的标签平滑<a class="footnote-ref" href="#ref-36">[36]</a>。这会损害困惑度（因为模型学会不那么确定），但能提升准确率与 BLEU 分数。</p>
+
+    <h2 id="s6">6 结果</h2>
+
+    <h3>6.1 机器翻译</h3>
+    <p>在 WMT 2014 英译德翻译任务上，big Transformer 模型（表 2 中的 Transformer (big)）比此前报告的最佳模型（包括集成模型）高出 2.0 BLEU 以上，创立了 28.4 的最新最优 BLEU 分数。该模型的配置列于表 3 最后一行，训练耗时 3.5 天（8 块 P100 GPU）。即便是我们的基础模型，也超越了此前发表的所有模型与集成模型，而训练成本仅为其中具竞争力模型的一小部分。</p>
+    <p>在 WMT 2014 英译法翻译任务上，我们的 big 模型取得了 41.0 的 BLEU 分数，优于此前发表的所有单模型，训练成本不到此前最优模型的 1/4。用于英译法的 Transformer (big) 模型采用丢弃率 P<sub>drop</sub> = 0.1，而非 0.3。</p>
+    <p>对于基础模型，我们对最后 5 个检查点取平均得到单个模型，这些检查点以 10 分钟间隔写出；对于大模型，则平均最后 20 个检查点。我们使用束宽为 4、长度惩罚 α = 0.6 的束搜索<a class="footnote-ref" href="#ref-38">[38]</a>。这些超参数是在开发集上实验后选定的。推理时将最大输出长度设为输入长度 + 50，但会尽可能提前终止<a class="footnote-ref" href="#ref-38">[38]</a>。</p>
+    <p>表 2 汇总了我们的结果，并将翻译质量与训练成本同文献中其他模型架构进行了比较。我们通过将训练时间、所用 GPU 数量以及单块 GPU 持续单精度浮点算力的估计值相乘，来估算训练一个模型所需的浮点运算次数<a class="footnote-ref" href="#fn5">⁵</a>。</p>
+    <p class="fn-note" id="fn5"><b>⁵</b> 我们对 K80、K40、M40 与 P100 分别取 2.8、3.7、6.0 与 9.5 TFLOPS。</p>
+
+    <h3>6.2 模型变体</h3>
+    <p>为评估 Transformer 各组件的重要性，我们以不同方式改动基础模型，并在英译德开发集 newstest2013 上衡量性能变化。我们使用与上一节相同的束搜索，但不做检查点平均。结果列于表 3。</p>
+
+    <div class="table-wrap">
+      <table>
+        <caption><b>表 3：</b>Transformer 架构的变体。未列出的取值与基础模型相同。所有指标均基于英译德翻译开发集 newstest2013。所列困惑度按我们的字节对编码以每词片计，不应与每词困惑度直接比较。</caption>
+        <thead><tr>
+          <th class="left">变体</th><th>N</th><th>d<sub>model</sub></th><th>d<sub>ff</sub></th><th>h</th><th>d<sub>k</sub></th><th>d<sub>v</sub></th><th>P<sub>drop</sub></th><th>ε<sub>ls</sub></th><th>训练步数</th><th>PPL (dev)</th><th>BLEU (dev)</th><th>参数量 ×10<sup>6</sup></th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="left">base</td><td>6</td><td>512</td><td>2048</td><td>8</td><td>64</td><td>64</td><td>0.1</td><td>0.1</td><td>100K</td><td>4.92</td><td>25.8</td><td>65</td></tr>
+          <tr class="group-row"><td class="left">(A)</td><td colspan="3"></td><td>1</td><td>512</td><td>512</td><td colspan="3"></td><td>5.29</td><td>24.9</td><td></td></tr>
+          <tr><td></td><td colspan="3"></td><td>4</td><td>128</td><td>128</td><td colspan="3"></td><td>5.00</td><td>25.5</td><td></td></tr>
+          <tr><td></td><td colspan="3"></td><td>16</td><td>32</td><td>32</td><td colspan="3"></td><td>4.91</td><td>25.8</td><td></td></tr>
+          <tr><td></td><td colspan="3"></td><td>32</td><td>16</td><td>16</td><td colspan="3"></td><td>5.01</td><td>25.4</td><td></td></tr>
+          <tr class="group-row"><td class="left">(B)</td><td colspan="4"></td><td>16</td><td></td><td colspan="3"></td><td>5.16</td><td>25.1</td><td>58</td></tr>
+          <tr><td></td><td colspan="4"></td><td>32</td><td></td><td colspan="3"></td><td>5.01</td><td>25.4</td><td>60</td></tr>
+          <tr class="group-row"><td class="left">(C)</td><td>2</td><td colspan="8"></td><td>6.11</td><td>23.7</td><td>36</td></tr>
+          <tr><td></td><td>4</td><td colspan="8"></td><td>5.19</td><td>25.3</td><td>50</td></tr>
+          <tr><td></td><td>8</td><td colspan="8"></td><td>4.88</td><td>25.5</td><td>80</td></tr>
+          <tr><td></td><td></td><td>256</td><td></td><td>32</td><td>32</td><td>32</td><td colspan="3"></td><td>5.75</td><td>24.5</td><td>28</td></tr>
+          <tr><td></td><td></td><td>1024</td><td></td><td>32</td><td>128</td><td>128</td><td colspan="3"></td><td>4.66</td><td>26.0</td><td>168</td></tr>
+          <tr><td></td><td></td><td></td><td>1024</td><td colspan="3"></td><td colspan="3"></td><td>5.12</td><td>25.4</td><td>53</td></tr>
+          <tr><td></td><td></td><td></td><td>4096</td><td colspan="3"></td><td colspan="3"></td><td>4.75</td><td>26.2</td><td>90</td></tr>
+          <tr class="group-row"><td class="left">(D)</td><td colspan="6"></td><td>0.0</td><td colspan="2"></td><td>5.77</td><td>24.6</td><td></td></tr>
+          <tr><td></td><td colspan="6"></td><td>0.2</td><td colspan="2"></td><td>4.95</td><td>25.5</td><td></td></tr>
+          <tr><td></td><td colspan="7"></td><td>0.0</td><td></td><td>4.67</td><td>25.3</td><td></td></tr>
+          <tr><td></td><td colspan="7"></td><td>0.2</td><td></td><td>5.47</td><td>25.7</td><td></td></tr>
+          <tr class="group-row"><td class="left">(E)</td><td colspan="9" class="left">用可学习位置嵌入替代正弦编码</td><td>4.92</td><td>25.7</td><td></td></tr>
+          <tr class="group-row highlight"><td class="left">big</td><td>6</td><td>1024</td><td>4096</td><td>16</td><td colspan="2"></td><td>0.3</td><td></td><td>300K</td><td>4.33</td><td>26.4</td><td>213</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>在表 3 的 (A) 组中，我们按 3.2.2 节所述，在保持计算量大致不变的前提下改变注意力头数以及键、值的维度。虽然单头注意力比最佳设置低 0.9 BLEU，但头数过多时质量同样会下降。</p>
+    <p>在表 3 的 (B) 组中，我们看到减小注意力键的维度 d<sub>k</sub> 会损害模型质量。这表明判断相容性并不容易，可能需要比点积更复杂的相容性函数。我们还在 (C) 与 (D) 组中观察到，正如预期，模型越大越好，而 dropout 对避免过拟合非常有效。在 (E) 行中，我们将正弦位置编码替换为可学习的位置嵌入<a class="footnote-ref" href="#ref-9">[9]</a>，结果与基础模型几乎相同。</p>
+
+    <h3>6.3 英语成分句法分析</h3>
+    <p>为检验 Transformer 能否泛化到其他任务，我们开展了英语成分句法分析实验。该任务有特定挑战：输出受强结构约束，且显著长于输入。此外，RNN 序列到序列模型在小数据条件下一直未能取得最优结果<a class="footnote-ref" href="#ref-37">[37]</a>。</p>
+    <p>我们在宾夕法尼亚树库<a class="footnote-ref" href="#ref-25">[25]</a>的《华尔街日报》（WSJ）部分（约 4 万条训练句）上训练了一个 d<sub>model</sub> = 1024 的 4 层 Transformer。我们还在半监督设定下训练，使用了规模更大的高置信度语料与 BerkeleyParser 语料，共约 1700 万句<a class="footnote-ref" href="#ref-37">[37]</a>。仅 WSJ 设定使用 16K 词元词表，半监督设定使用 32K 词元词表。</p>
+    <p>我们仅在第 22 节开发集上做了少量实验以选择 dropout（注意力与残差，见 5.4 节）、学习率与束宽，其余参数均与英译德基础翻译模型保持一致。推理时，我们将最大输出长度增加到输入长度 + 300，在仅 WSJ 与半监督两种设定下均使用束宽 21 与 α = 0.3。</p>
+
+    <div class="table-wrap">
+      <table>
+        <caption><b>表 4：</b>Transformer 在英语成分句法分析上泛化良好（结果基于 WSJ 第 23 节）。</caption>
+        <thead><tr><th class="left">句法分析器</th><th class="left">训练方式</th><th>WSJ 23 F1</th></tr></thead>
+        <tbody>
+          <tr><td class="left">Vinyals &amp; Kaiser 等 (2014) <a href="#ref-37">[37]</a></td><td class="left">仅 WSJ，判别式</td><td>88.3</td></tr>
+          <tr><td class="left">Petrov 等 (2006) <a href="#ref-29">[29]</a></td><td class="left">仅 WSJ，判别式</td><td>90.4</td></tr>
+          <tr><td class="left">Zhu 等 (2013) <a href="#ref-40">[40]</a></td><td class="left">仅 WSJ，判别式</td><td>90.4</td></tr>
+          <tr><td class="left">Dyer 等 (2016) <a href="#ref-8">[8]</a></td><td class="left">仅 WSJ，判别式</td><td>91.7</td></tr>
+          <tr class="highlight"><td class="left">Transformer（4 层）</td><td class="left">仅 WSJ，判别式</td><td>91.3</td></tr>
+          <tr><td class="left">Zhu 等 (2013) <a href="#ref-40">[40]</a></td><td class="left">半监督</td><td>91.3</td></tr>
+          <tr><td class="left">Huang &amp; Harper (2009) <a href="#ref-14">[14]</a></td><td class="left">半监督</td><td>91.3</td></tr>
+          <tr><td class="left">McClosky 等 (2006) <a href="#ref-26">[26]</a></td><td class="left">半监督</td><td>92.1</td></tr>
+          <tr><td class="left">Vinyals &amp; Kaiser 等 (2014) <a href="#ref-37">[37]</a></td><td class="left">半监督</td><td>92.1</td></tr>
+          <tr class="highlight"><td class="left">Transformer（4 层）</td><td class="left">半监督</td><td>92.7</td></tr>
+          <tr><td class="left">Luong 等 (2015) <a href="#ref-23">[23]</a></td><td class="left">多任务</td><td>93.0</td></tr>
+          <tr><td class="left">Dyer 等 (2016) <a href="#ref-8">[8]</a></td><td class="left">生成式</td><td>93.3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>表 4 中的结果显示，尽管缺乏针对任务的专门调优，我们的模型仍表现出色，优于此前报告的所有模型，唯一例外是循环神经网络语法<a class="footnote-ref" href="#ref-8">[8]</a>。</p>
+    <p>与 RNN 序列到序列模型<a class="footnote-ref" href="#ref-37">[37]</a>相比，即便仅用 4 万句的 WSJ 训练集，Transformer 也超过了 BerkeleyParser<a class="footnote-ref" href="#ref-29">[29]</a>。</p>
+
+    <h2 id="s7">7 结论</h2>
+    <p>在本文中，我们提出了 Transformer——首个完全基于注意力的序列转换模型，用多头自注意力取代了编码器–解码器架构中最常用的循环层。</p>
+    <p>在翻译任务上，Transformer 的训练速度显著快于基于循环层或卷积层的架构。在 WMT 2014 英译德与 WMT 2014 英译法两项翻译任务上，我们都取得了新的最优水平；其中在英译德任务上，最佳模型甚至超过了此前所有已报告的集成模型。</p>
+    <p>我们对基于注意力的模型的未来充满期待，并计划将其应用于其他任务。我们计划把 Transformer 扩展到涉及文本之外输入与输出模态的问题，并研究局部、受限的注意力机制，以高效处理图像、音频与视频等大规模输入与输出。让生成过程减少顺序性，是我们的另一个研究目标。</p>
+    <p>用于训练与评估模型的代码发布于 <a href="https://github.com/tensorflow/tensor2tensor" target="_blank" rel="noopener">https://github.com/tensorflow/tensor2tensor</a>。</p>
+
+    <h2 id="ack">致谢</h2>
+    <p>感谢 Nal Kalchbrenner 与 Stephan Gouws 提供的有益评论、纠错与启发。</p>
+
+    <h2 id="refs">参考文献</h2>
+    <ol class="references">
+      <li id="ref-1"><span class="ref-num">[1]</span> Jimmy Lei Ba, Jamie Ryan Kiros, and Geoffrey E Hinton. Layer normalization. arXiv preprint arXiv:1607.06450, 2016.</li>
+      <li id="ref-2"><span class="ref-num">[2]</span> Dzmitry Bahdanau, Kyunghyun Cho, and Yoshua Bengio. Neural machine translation by jointly learning to align and translate. CoRR, abs/1409.0473, 2014.</li>
+      <li id="ref-3"><span class="ref-num">[3]</span> Denny Britz, Anna Goldie, Minh-Thang Luong, and Quoc V. Le. Massive exploration of neural machine translation architectures. CoRR, abs/1703.03906, 2017.</li>
+      <li id="ref-4"><span class="ref-num">[4]</span> Jianpeng Cheng, Li Dong, and Mirella Lapata. Long short-term memory-networks for machine reading. arXiv preprint arXiv:1601.06733, 2016.</li>
+      <li id="ref-5"><span class="ref-num">[5]</span> Kyunghyun Cho, Bart van Merrienboer, Caglar Gulcehre, Fethi Bougares, Holger Schwenk, and Yoshua Bengio. Learning phrase representations using rnn encoder-decoder for statistical machine translation. CoRR, abs/1406.1078, 2014.</li>
+      <li id="ref-6"><span class="ref-num">[6]</span> Francois Chollet. Xception: Deep learning with depthwise separable convolutions. arXiv preprint arXiv:1610.02357, 2016.</li>
+      <li id="ref-7"><span class="ref-num">[7]</span> Junyoung Chung, Çaglar Gülçehre, Kyunghyun Cho, and Yoshua Bengio. Empirical evaluation of gated recurrent neural networks on sequence modeling. CoRR, abs/1412.3555, 2014.</li>
+      <li id="ref-8"><span class="ref-num">[8]</span> Chris Dyer, Adhiguna Kuncoro, Miguel Ballesteros, and Noah A. Smith. Recurrent neural network grammars. In Proc. of NAACL, 2016.</li>
+      <li id="ref-9"><span class="ref-num">[9]</span> Jonas Gehring, Michael Auli, David Grangier, Denis Yarats, and Yann N. Dauphin. Convolutional sequence to sequence learning. arXiv preprint arXiv:1705.03122v2, 2017.</li>
+      <li id="ref-10"><span class="ref-num">[10]</span> Alex Graves. Generating sequences with recurrent neural networks. arXiv preprint arXiv:1308.0850, 2013.</li>
+      <li id="ref-11"><span class="ref-num">[11]</span> Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for image recognition. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, pages 770–778, 2016.</li>
+      <li id="ref-12"><span class="ref-num">[12]</span> Sepp Hochreiter, Yoshua Bengio, Paolo Frasconi, and Jürgen Schmidhuber. Gradient flow in recurrent nets: the difficulty of learning long-term dependencies, 2001.</li>
+      <li id="ref-13"><span class="ref-num">[13]</span> Sepp Hochreiter and Jürgen Schmidhuber. Long short-term memory. Neural computation, 9(8):1735–1780, 1997.</li>
+      <li id="ref-14"><span class="ref-num">[14]</span> Zhongqiang Huang and Mary Harper. Self-training PCFG grammars with latent annotations across languages. In Proceedings of the 2009 Conference on Empirical Methods in Natural Language Processing, pages 832–841. ACL, August 2009.</li>
+      <li id="ref-15"><span class="ref-num">[15]</span> Rafal Jozefowicz, Oriol Vinyals, Mike Schuster, Noam Shazeer, and Yonghui Wu. Exploring the limits of language modeling. arXiv preprint arXiv:1602.02410, 2016.</li>
+      <li id="ref-16"><span class="ref-num">[16]</span> Łukasz Kaiser and Samy Bengio. Can active memory replace attention? In Advances in Neural Information Processing Systems, (NIPS), 2016.</li>
+      <li id="ref-17"><span class="ref-num">[17]</span> Łukasz Kaiser and Ilya Sutskever. Neural GPUs learn algorithms. In International Conference on Learning Representations (ICLR), 2016.</li>
+      <li id="ref-18"><span class="ref-num">[18]</span> Nal Kalchbrenner, Lasse Espeholt, Karen Simonyan, Aaron van den Oord, Alex Graves, and Koray Kavukcuoglu. Neural machine translation in linear time. arXiv preprint arXiv:1610.10099v2, 2017.</li>
+      <li id="ref-19"><span class="ref-num">[19]</span> Yoon Kim, Carl Denton, Luong Hoang, and Alexander M. Rush. Structured attention networks. In International Conference on Learning Representations, 2017.</li>
+      <li id="ref-20"><span class="ref-num">[20]</span> Diederik Kingma and Jimmy Ba. Adam: A method for stochastic optimization. In ICLR, 2015.</li>
+      <li id="ref-21"><span class="ref-num">[21]</span> Oleksii Kuchaiev and Boris Ginsburg. Factorization tricks for LSTM networks. arXiv preprint arXiv:1703.10722, 2017.</li>
+      <li id="ref-22"><span class="ref-num">[22]</span> Zhouhan Lin, Minwei Feng, Cicero Nogueira dos Santos, Mo Yu, Bing Xiang, Bowen Zhou, and Yoshua Bengio. A structured self-attentive sentence embedding. arXiv preprint arXiv:1703.03130, 2017.</li>
+      <li id="ref-23"><span class="ref-num">[23]</span> Minh-Thang Luong, Quoc V. Le, Ilya Sutskever, Oriol Vinyals, and Lukasz Kaiser. Multi-task sequence to sequence learning. arXiv preprint arXiv:1511.06114, 2015.</li>
+      <li id="ref-24"><span class="ref-num">[24]</span> Minh-Thang Luong, Hieu Pham, and Christopher D Manning. Effective approaches to attention-based neural machine translation. arXiv preprint arXiv:1508.04025, 2015.</li>
+      <li id="ref-25"><span class="ref-num">[25]</span> Mitchell P Marcus, Mary Ann Marcinkiewicz, and Beatrice Santorini. Building a large annotated corpus of english: The penn treebank. Computational linguistics, 19(2):313–330, 1993.</li>
+      <li id="ref-26"><span class="ref-num">[26]</span> David McClosky, Eugene Charniak, and Mark Johnson. Effective self-training for parsing. In Proceedings of the Human Language Technology Conference of the NAACL, Main Conference, pages 152–159. ACL, June 2006.</li>
+      <li id="ref-27"><span class="ref-num">[27]</span> Ankur Parikh, Oscar Täckström, Dipanjan Das, and Jakob Uszkoreit. A decomposable attention model. In Empirical Methods in Natural Language Processing, 2016.</li>
+      <li id="ref-28"><span class="ref-num">[28]</span> Romain Paulus, Caiming Xiong, and Richard Socher. A deep reinforced model for abstractive summarization. arXiv preprint arXiv:1705.04304, 2017.</li>
+      <li id="ref-29"><span class="ref-num">[29]</span> Slav Petrov, Leon Barrett, Romain Thibaux, and Dan Klein. Learning accurate, compact, and interpretable tree annotation. In Proceedings of the 21st International Conference on Computational Linguistics and 44th Annual Meeting of the ACL, pages 433–440. ACL, July 2006.</li>
+      <li id="ref-30"><span class="ref-num">[30]</span> Ofir Press and Lior Wolf. Using the output embedding to improve language models. arXiv preprint arXiv:1608.05859, 2016.</li>
+      <li id="ref-31"><span class="ref-num">[31]</span> Rico Sennrich, Barry Haddow, and Alexandra Birch. Neural machine translation of rare words with subword units. arXiv preprint arXiv:1508.07909, 2015.</li>
+      <li id="ref-32"><span class="ref-num">[32]</span> Noam Shazeer, Azalia Mirhoseini, Krzysztof Maziarz, Andy Davis, Quoc Le, Geoffrey Hinton, and Jeff Dean. Outrageously large neural networks: The sparsely-gated mixture-of-experts layer. arXiv preprint arXiv:1701.06538, 2017.</li>
+      <li id="ref-33"><span class="ref-num">[33]</span> Nitish Srivastava, Geoffrey E Hinton, Alex Krizhevsky, Ilya Sutskever, and Ruslan Salakhutdinov. Dropout: a simple way to prevent neural networks from overfitting. Journal of Machine Learning Research, 15(1):1929–1958, 2014.</li>
+      <li id="ref-34"><span class="ref-num">[34]</span> Sainbayar Sukhbaatar, Arthur Szlam, Jason Weston, and Rob Fergus. End-to-end memory networks. In C. Cortes, N. D. Lawrence, D. D. Lee, M. Sugiyama, and R. Garnett, editors, Advances in Neural Information Processing Systems 28, pages 2440–2448. Curran Associates, Inc., 2015.</li>
+      <li id="ref-35"><span class="ref-num">[35]</span> Ilya Sutskever, Oriol Vinyals, and Quoc VV Le. Sequence to sequence learning with neural networks. In Advances in Neural Information Processing Systems, pages 3104–3112, 2014.</li>
+      <li id="ref-36"><span class="ref-num">[36]</span> Christian Szegedy, Vincent Vanhoucke, Sergey Ioffe, Jonathon Shlens, and Zbigniew Wojna. Rethinking the inception architecture for computer vision. CoRR, abs/1512.00567, 2015.</li>
+      <li id="ref-37"><span class="ref-num">[37]</span> Vinyals &amp; Kaiser, Koo, Petrov, Sutskever, and Hinton. Grammar as a foreign language. In Advances in Neural Information Processing Systems, 2015.</li>
+      <li id="ref-38"><span class="ref-num">[38]</span> Yonghui Wu, Mike Schuster, Zhifeng Chen, Quoc V Le, Mohammad Norouzi, Wolfgang Macherey, Maxim Krikun, Yuan Cao, Qin Gao, Klaus Macherey, et al. Google's neural machine translation system: Bridging the gap between human and machine translation. arXiv preprint arXiv:1609.08144, 2016.</li>
+      <li id="ref-39"><span class="ref-num">[39]</span> Jie Zhou, Ying Cao, Xuguang Wang, Peng Li, and Wei Xu. Deep recurrent models with fast-forward connections for neural machine translation. CoRR, abs/1606.04199, 2016.</li>
+      <li id="ref-40"><span class="ref-num">[40]</span> Muhua Zhu, Yue Zhang, Wenliang Chen, Min Zhang, and Jingbo Zhu. Fast and accurate shift-reduce constituent parsing. In Proceedings of the 51st Annual Meeting of the ACL (Volume 1: Long Papers), pages 434–443. ACL, August 2013.</li>
+    </ol>
+
+    <h2 id="appendix">附录：注意力可视化</h2>
+
+    <figure>
+      <div class="fig-frame">
+        <picture>
+          <source srcset="../assets/figures/figure3-attention-long-distance.svg" type="image/svg+xml">
+          <img src="../assets/figures/figure3-attention-long-distance.png" alt="图 3：编码器自注意力中长距离依赖的注意力示例">
+        </picture>
+      </div>
+      <figcaption><b>图 3：</b>第 5 层（共 6 层）编码器自注意力中，注意力机制捕捉长距离依赖的一个示例。许多注意力头都关注到动词 “making” 的远端依赖，从而补全短语 “making...more difficult”。此处仅展示 “making” 一词的注意力；不同颜色代表不同的注意力头。彩色查看效果最佳。</figcaption>
+    </figure>
+
+    <figure>
+      <div class="fig-frame">
+        <picture>
+          <source srcset="../assets/figures/figure4-attention-anaphora.svg" type="image/svg+xml">
+          <img src="../assets/figures/figure4-attention-anaphora.png" alt="图 4：与指代消解相关的两个注意力头">
+        </picture>
+      </div>
+      <figcaption><b>图 4：</b>同样位于第 5 层（共 6 层）的两个注意力头，显然参与了指代消解。上：第 5 个头的完整注意力。下：第 5 与第 6 个头中仅来自 “its” 一词的注意力。注意该词的注意力非常尖锐（集中）。</figcaption>
+    </figure>
+
+    <figure>
+      <div class="fig-frame">
+        <picture>
+          <source srcset="../assets/figures/figure5-attention-structure.svg" type="image/svg+xml">
+          <img src="../assets/figures/figure5-attention-structure.png" alt="图 5：与句子结构相关的注意力头示例">
+        </picture>
+      </div>
+      <figcaption><b>图 5：</b>许多注意力头表现出似乎与句子结构相关的行为。上图给出两个这样的例子，来自第 5 层（共 6 层）编码器自注意力中两个不同的头。这些头明显学会了执行不同任务。</figcaption>
+    </figure>
+
+    <div class="article-footer">
+      <span><a href="../index.html">← 返回好论文首页</a></span>
+      <span>译文依据 arXiv:1706.03762v7 · 配图取自原始 PDF</span>
+    </div>
+  </article>
+</div>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>好论文 · Good Papers — 个人论文收藏与中文译本</span>
+    <span><a href="https://github.com/wumingqi/good-papers" target="_blank" rel="noopener">GitHub 仓库 ↗</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var btn = document.getElementById('theme-toggle');
+  var saved = localStorage.getItem('gp-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  btn.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('gp-theme', next);
+  });
+  // TOC active highlight
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function update() {
+    var idx = -1;
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i] && targets[i].getBoundingClientRect().top <= 140) idx = i;
+    }
+    links.forEach(function (a, j) { a.classList.toggle('active', j === idx); });
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+})();
+</script>
+</body>
+</html>
