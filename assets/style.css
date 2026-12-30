@@ -513,6 +513,7 @@ tr.highlight td { background: var(--accent-soft); font-weight: 600; }
 /* 两级表头：分组名下方为彼此分开的短横线（booktabs \cmidrule，留间隙表示不同类别）
    用背景渐变绘制而非绝对定位伪元素，避免 WebKit 对 table-cell 定位的差异 */
 .paper-table.multi-head thead tr:first-child th { border-bottom: 0; }
+.paper-table.multi-head thead tr + tr th { border-top: 0; }
 .paper-table th.group-head {
   border-bottom: 0;
   background-image: linear-gradient(var(--ink), var(--ink));
