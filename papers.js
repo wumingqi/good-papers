@@ -1,26 +1,4 @@
-/* ============================================================
- * 论文目录（本站点唯一的数据文件）
- * 新增论文时，只需在 GOOD_PAPERS.papers 数组中追加一个对象，
- * 并把对应的中文译文 / 原版 PDF 放到本站目录即可，首页会自动更新。
- *
- * 字段说明：
- *   id        建议用 arXiv 编号，仅作标识
- *   title     展示标题（中文译文填中文标题，原版可填英文标题）
- *   originalTitle  英文原题（可选）
- *   authors   作者列表（可选）
- *   year      发表年份
- *   date      收录日期 YYYY-MM-DD（用于排序）
- *   venue     会议 / 期刊（可选）
- *   tags      主题标签数组
- *   type      "translation" 中文译文 | "original" 原版 | "note" 笔记
- *   summary   一句话简介
- *   link      站内相对链接（如 "papers/xxxx-zh.html" 或 "files/xxxx.pdf"），为空则只展示外链
- *   linkLabel 站内链接按钮文案（可选，默认「阅读译文」/「阅读原版」）
- *   source    原文页面链接（如 alphaXiv / arXiv）
- *   pdf       原文 PDF 链接（可选）
- *   featured  设为 true 则在首页顶部重点展示
- *   cover     重点展示配图路径（可选，默认使用第一张图）
- * ============================================================ */
+/* 首页论文目录的基础条目（同步脚本 tools/sync_homepage.py 会在此基础上追加 ICLR 2027 已译论文） */
 window.GOOD_PAPERS = {
   papers: [
     {
@@ -39,6 +17,52 @@ window.GOOD_PAPERS = {
       pdf: "https://arxiv.org/pdf/1706.03762",
       featured: true,
       cover: "assets/figures/figure1-transformer.png"
-    }
+    },
+
+      {
+            "id": "5083",
+            "title": "EvoSteer：通过激活引导恢复经验驱动智能体演化中的安全性",
+            "originalTitle": "EvoSteer: Restoring Safety in Experience-Driven Agentic Evolution via Activation Steering",
+            "authors": "Anonymous authors (ICLR 2027 双盲评审)",
+            "year": 2027,
+            "date": "2026-12-30",
+            "venue": "ICLR 2027 满分论文 · #5083 (4,4,4)",
+            "tags": [
+                  "ICLR 2027 满分",
+                  "agent",
+                  "evolution",
+                  "safety",
+                  "activation steering"
+            ],
+            "type": "translation",
+            "summary": "经验驱动的演化使智能体能够在保持骨干模型固定的前提下，通过积累和复用经验来改进自身，但近期研究表明，由此产生的记忆也可能损害智能体的安全性。现有缓解措施主要修改演化机制、调整提示词或引入额外的智能体组件。我们则提出一个不同的问题：能否在不改变演化记忆与演化过程的情况下，直接在模型内部修正这种安全退化？我们发现，检索到的经验会沿一个与安全相关的方向，将有害请求…",
+            "link": "iclr2027/evosteer-restoring-safety-in-experience-driven-agentic-evolution-via-activation-steering.html",
+            "source": "https://openreview.net/forum?id=20aqR8E6En",
+            "pdf": "https://openreview.net/pdf/1a67cfe921d8f5b29fef8cfdb73b8a4ef06ccaf1.pdf",
+            "featured": false
+      },
+      {
+            "id": "11995",
+            "title": "Integral DeltaNet：基于自适应记忆整合的改进线性注意力",
+            "originalTitle": "Integral DeltaNet: Improved Linear Attention with Adaptive Memory Integration",
+            "authors": "Anonymous authors (ICLR 2027 双盲评审)",
+            "year": 2027,
+            "date": "2026-12-30",
+            "venue": "ICLR 2027 满分论文 · #11995 (4,4,4)",
+            "tags": [
+                  "ICLR 2027 满分",
+                  "subquadratic model",
+                  "linear attention",
+                  "delta rule",
+                  "gating"
+            ],
+            "type": "translation",
+            "summary": "线性注意力以线性形式替代 softmax 注意力，借助固定大小的循环状态（而非不断增长的键值缓存）实现线性时间计算。这类计算与内存优势使线性注意力在长上下文语言建模中日益受到关注。然而，将过去信息压缩进固定大小状态会引发记忆冲突，阻碍长上下文理解。尽管 DeltaNet 通过 delta 规则更新缓解了记忆冲突，Gated DeltaNet 又在此基础上引入…",
+            "link": "iclr2027/integral-deltanet-improved-linear-attention-with-adaptive-memory-integration.html",
+            "source": "https://openreview.net/forum?id=2RuXSrvuem",
+            "pdf": "https://openreview.net/pdf/889186fef5bff97361b469fb4d9da7975a6048a3.pdf",
+            "featured": false
+      }
+
   ]
 };
