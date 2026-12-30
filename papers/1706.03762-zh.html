@@ -68,7 +68,7 @@
     </header>
 
     <div class="translator-note">
-      <b>译者说明：</b>本译文依据 arXiv:1706.03762v7 完整翻译，章节编号、公式编号、图表与参考文献均保持原文结构；配图由原始 PDF 直接提取（图 1、图 2 为原始高清位图，图 3–图 5 为矢量图）。原文 6.1 节英法任务 BLEU 记为 41.0，而摘要与表 2 记为 41.8，此处遵照原文保留，供读者留意。
+      <b>译者说明：</b>本译文依据 arXiv:1706.03762v7 完整翻译，章节编号、公式编号、图表与参考文献均保持原文结构；配图由原始 PDF 直接提取（图 1、图 2 为原始高清位图，点击图片可放大查看；图 3–图 5 以 SVG 矢量图直接展示）。原文 6.1 节英法任务 BLEU 记为 41.0，而摘要与表 2 记为 41.8，此处遵照原文保留，供读者留意。
     </div>
 
     <section class="abstract-box" id="abstract">
@@ -97,9 +97,13 @@
     <h2 id="s3">3 模型架构</h2>
     <p>大多数具有竞争力的神经序列转换模型都采用编码器–解码器结构<a class="footnote-ref" href="#ref-5">[5, 2, 35]</a>。在这里，编码器将符号表示的输入序列 (x<sub>1</sub>, ..., x<sub>n</sub>) 映射为连续表示序列 z = (z<sub>1</sub>, ..., z<sub>n</sub>)。给定 z，解码器随后一次生成一个元素的输出符号序列 (y<sub>1</sub>, ..., y<sub>m</sub>)。在每一步中，模型都是自回归的<a class="footnote-ref" href="#ref-10">[10]</a>：生成下一个符号时，会将此前已生成的符号作为额外输入。</p>
 
-    <figure>
-      <div class="fig-frame"><img src="../assets/figures/figure1-transformer.png" alt="Transformer 模型架构图"></div>
-      <figcaption><b>图 1：</b>Transformer —— 模型架构。</figcaption>
+    <figure class="figure-1">
+      <div class="fig-frame">
+        <a class="zoom-link" href="../assets/figures/figure1-transformer.png" data-caption="图 1：Transformer —— 模型架构（原始高清图，1520 × 2239）" target="_blank" rel="noopener">
+          <img src="../assets/figures/figure1-transformer.png" alt="Transformer 模型架构图">
+        </a>
+      </div>
+      <figcaption><b>图 1：</b>Transformer —— 模型架构。<span style="color:var(--ink-muted)">（点击图片查看原始高清大图）</span></figcaption>
     </figure>
 
     <p>Transformer 遵循这一总体架构：编码器与解码器均由堆叠的自注意力层与逐位置全连接层构成，分别如图 1 左、右两半部分所示。</p>
@@ -113,10 +117,14 @@
 
     <figure>
       <div class="fig-frame fig-pair">
-        <div><img src="../assets/figures/figure2-scaled-dot-product.png" alt="缩放点积注意力"></div>
-        <div><img src="../assets/figures/figure2-multi-head.png" alt="多头注意力"></div>
+        <a class="zoom-link" href="../assets/figures/figure2-scaled-dot-product.png" data-caption="图 2（左）：缩放点积注意力（原始高清图，445 × 884）" target="_blank" rel="noopener">
+          <img src="../assets/figures/figure2-scaled-dot-product.png" alt="缩放点积注意力">
+        </a>
+        <a class="zoom-link" href="../assets/figures/figure2-multi-head.png" data-caption="图 2（右）：多头注意力（原始高清图，835 × 1282）" target="_blank" rel="noopener">
+          <img src="../assets/figures/figure2-multi-head.png" alt="多头注意力">
+        </a>
       </div>
-      <figcaption><b>图 2：</b>（左）缩放点积注意力。（右）多头注意力由若干并行运行的注意力层组成。</figcaption>
+      <figcaption><b>图 2：</b>（左）缩放点积注意力。（右）多头注意力由若干并行运行的注意力层组成。<span style="color:var(--ink-muted)">（点击任一张查看原始高清大图）</span></figcaption>
     </figure>
 
     <h4>3.2.1 缩放点积注意力</h4>
@@ -357,34 +365,31 @@
 
     <h2 id="appendix">附录：注意力可视化</h2>
 
-    <figure>
+    <figure class="figure-svg">
       <div class="fig-frame">
-        <picture>
-          <source srcset="../assets/figures/figure3-attention-long-distance.svg" type="image/svg+xml">
-          <img src="../assets/figures/figure3-attention-long-distance.png" alt="图 3：编码器自注意力中长距离依赖的注意力示例">
-        </picture>
+        <a class="zoom-link" href="../assets/figures/figure3-attention-long-distance.svg" data-caption="图 3：长距离依赖的注意力示例（SVG 矢量图，点击可放大，亦可另存为矢量文件）" target="_blank" rel="noopener">
+          <img src="../assets/figures/figure3-attention-long-distance.svg" alt="图 3：编码器自注意力中长距离依赖的注意力示例">
+        </a>
       </div>
-      <figcaption><b>图 3：</b>第 5 层（共 6 层）编码器自注意力中，注意力机制捕捉长距离依赖的一个示例。许多注意力头都关注到动词 “making” 的远端依赖，从而补全短语 “making...more difficult”。此处仅展示 “making” 一词的注意力；不同颜色代表不同的注意力头。彩色查看效果最佳。</figcaption>
+      <figcaption><b>图 3：</b>第 5 层（共 6 层）编码器自注意力中，注意力机制捕捉长距离依赖的一个示例。许多注意力头都关注到动词 “making” 的远端依赖，从而补全短语 “making...more difficult”。此处仅展示 “making” 一词的注意力；不同颜色代表不同的注意力头。彩色查看效果最佳。<span style="color:var(--ink-muted)">（直接以 SVG 矢量图展示）</span></figcaption>
     </figure>
 
-    <figure>
+    <figure class="figure-svg">
       <div class="fig-frame">
-        <picture>
-          <source srcset="../assets/figures/figure4-attention-anaphora.svg" type="image/svg+xml">
-          <img src="../assets/figures/figure4-attention-anaphora.png" alt="图 4：与指代消解相关的两个注意力头">
-        </picture>
+        <a class="zoom-link" href="../assets/figures/figure4-attention-anaphora.svg" data-caption="图 4：与指代消解相关的两个注意力头（SVG 矢量图，点击可放大）" target="_blank" rel="noopener">
+          <img src="../assets/figures/figure4-attention-anaphora.svg" alt="图 4：与指代消解相关的两个注意力头">
+        </a>
       </div>
-      <figcaption><b>图 4：</b>同样位于第 5 层（共 6 层）的两个注意力头，显然参与了指代消解。上：第 5 个头的完整注意力。下：第 5 与第 6 个头中仅来自 “its” 一词的注意力。注意该词的注意力非常尖锐（集中）。</figcaption>
+      <figcaption><b>图 4：</b>同样位于第 5 层（共 6 层）的两个注意力头，显然参与了指代消解。上：第 5 个头的完整注意力。下：第 5 与第 6 个头中仅来自 “its” 一词的注意力。注意该词的注意力非常尖锐（集中）。<span style="color:var(--ink-muted)">（直接以 SVG 矢量图展示）</span></figcaption>
     </figure>
 
-    <figure>
+    <figure class="figure-svg">
       <div class="fig-frame">
-        <picture>
-          <source srcset="../assets/figures/figure5-attention-structure.svg" type="image/svg+xml">
-          <img src="../assets/figures/figure5-attention-structure.png" alt="图 5：与句子结构相关的注意力头示例">
-        </picture>
+        <a class="zoom-link" href="../assets/figures/figure5-attention-structure.svg" data-caption="图 5：与句子结构相关的注意力头（SVG 矢量图，点击可放大）" target="_blank" rel="noopener">
+          <img src="../assets/figures/figure5-attention-structure.svg" alt="图 5：与句子结构相关的注意力头示例">
+        </a>
       </div>
-      <figcaption><b>图 5：</b>许多注意力头表现出似乎与句子结构相关的行为。上图给出两个这样的例子，来自第 5 层（共 6 层）编码器自注意力中两个不同的头。这些头明显学会了执行不同任务。</figcaption>
+      <figcaption><b>图 5：</b>许多注意力头表现出似乎与句子结构相关的行为。上图给出两个这样的例子，来自第 5 层（共 6 层）编码器自注意力中两个不同的头。这些头明显学会了执行不同任务。<span style="color:var(--ink-muted)">（直接以 SVG 矢量图展示）</span></figcaption>
     </figure>
 
     <div class="article-footer">
@@ -401,8 +406,66 @@
   </div>
 </footer>
 
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大查看" aria-hidden="true">
+  <button class="lb-close" id="lb-close" aria-label="关闭">×</button>
+  <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""></div>
+  <div class="lb-bar">
+    <span id="lb-caption"></span>
+    <span class="lb-tools">
+      <button id="lb-out" aria-label="缩小">−</button>
+      <span id="lb-zoom">100%</span>
+      <button id="lb-in" aria-label="放大">+</button>
+      <button id="lb-open" aria-label="在新标签页打开原图" title="在新标签页打开原图">↗</button>
+    </span>
+  </div>
+</div>
+
 <script>
 (function () {
+  // Lightbox: 点击图片查看原始高清 / SVG 矢量大图
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lb-img');
+  var lbCap = document.getElementById('lb-caption');
+  var lbZoom = document.getElementById('lb-zoom');
+  var lbOpen = document.getElementById('lb-open');
+  var scale = 1;
+  function setScale(s) {
+    scale = Math.min(3, Math.max(0.5, Math.round(s * 100) / 100));
+    lbImg.style.setProperty('--lb-scale', scale);
+    lbZoom.textContent = Math.round(scale * 100) + '%';
+  }
+  function closeLb() {
+    lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('.zoom-link').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      var src = a.getAttribute('href');
+      lbImg.src = src;
+      lbImg.alt = a.querySelector('img') ? a.querySelector('img').alt : '';
+      lbCap.textContent = a.getAttribute('data-caption') || '';
+      lbOpen.onclick = function () { window.open(src, '_blank', 'noopener'); };
+      setScale(1);
+      document.getElementById('lb-stage').scrollTop = 0;
+      lb.classList.add('open');
+      lb.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+  document.getElementById('lb-close').addEventListener('click', closeLb);
+  document.getElementById('lb-in').addEventListener('click', function () { setScale(scale + 0.25); });
+  document.getElementById('lb-out').addEventListener('click', function () { setScale(scale - 0.25); });
+  lb.addEventListener('click', function (e) { if (e.target === lb || e.target.id === 'lb-stage') closeLb(); });
+  document.addEventListener('keydown', function (e) {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === '+' || e.key === '=') setScale(scale + 0.25);
+    if (e.key === '-') setScale(scale - 0.25);
+  });
+
   var btn = document.getElementById('theme-toggle');
   var saved = localStorage.getItem('gp-theme');
   if (saved) document.documentElement.setAttribute('data-theme', saved);
