@@ -148,6 +148,16 @@ img, svg { max-width: 100%; }
 }
 .section-head .hint { color: var(--ink-muted); font-size: 0.85rem; }
 
+/* Algorithm block */
+.alg-box {
+  background: var(--bg-soft); border-left: 3px solid var(--line-strong);
+  border-radius: 0 8px 8px 0; padding: 14px 20px; margin: 22px 0;
+  font-family: "Times New Roman", Georgia, var(--serif); font-size: 0.94rem;
+}
+.alg-box p { margin: 0 0 6px; }
+.alg-box ol { margin: 8px 0 0; padding-left: 24px; }
+.alg-box li { margin-bottom: 4px; }
+
 /* Collection banner */
 .collection-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 20px;

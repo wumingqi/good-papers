@@ -34,7 +34,7 @@ window.GOOD_PAPERS = {
       tags: ["Transformer", "注意力机制", "机器翻译", "基础架构"],
       type: "translation",
       summary: "提出完全基于注意力的 Transformer 架构，摒弃循环与卷积，以更高的并行性与更低的训练成本刷新机器翻译与成分句法分析结果。",
-      link: "papers/1706.03762-zh.html",
+      link: "papers/attention-is-all-you-need.html",
       source: "https://www.alphaxiv.org/abs/1706.03762",
       pdf: "https://arxiv.org/pdf/1706.03762",
       featured: true,

@@ -24,7 +24,7 @@ def build(meta, toc, body):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(meta['title'])} — {e(meta['original_title'])}（中文译文）</title>
 <meta name="description" content="ICLR 2027 满分论文《{e(meta['original_title'])}》全文中文译文，保持原文结构、公式、表格与配图。">
-<link rel="stylesheet" href="../assets/style.css?v=2026123023">
+<link rel="stylesheet" href="../assets/style.css?v=2026123024">
 </head>
 <body class="iclr2027-paper">
 <header class="site-header">
