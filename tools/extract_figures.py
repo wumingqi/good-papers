@@ -26,8 +26,30 @@ def strip_hidden(s):
 
 def clean_svg(s, prefix):
     s=strip_hidden(s)
-    s=re.sub(r'font-family="[^"]*Arial[^"]*"','font-family="Arial, Helvetica, sans-serif"',s)
-    s=re.sub(r'font-family="Nimbus Roman No9 L"','font-family="Georgia, serif"',s)
+    # Normalize PDF math unicode glyphs and non-standard fonts to standard system fonts
+    import unicodedata, html as htmlmod
+    def norm_text(m):
+        def repl_char(ch):
+            if 0x1D400 <= ord(ch) <= 0x1D7FF:
+                n = unicodedata.normalize('NFKC', ch)
+                if len(n) == 1 and ord(n) < 0x1D400:
+                    return n
+            return ch
+        body = re.sub(r'<tspan([^>]*)>(.*?)</tspan>',
+                      lambda t: '<tspan' + t.group(1) + '>' +
+                                htmlmod.escape(''.join(repl_char(c) for c in htmlmod.unescape(t.group(2))), quote=False) +
+                                '</tspan>', m.group(0), flags=re.S)
+        return body
+    s = re.sub(r'<text\b[^>]*>.*?</text>', norm_text, s, flags=re.S)
+    math_fonts = ('NewTXMath','Computer Modern','TeXGyreTermesX','txmiaX','txsys','Nimbus Roman','Nimbus Roman No9 L')
+    def font_rep(m):
+        fam = m.group(1)
+        if any(f.lower() in fam.lower() for f in math_fonts):
+            return 'font-family="Times New Roman, Georgia, serif"'
+        if any(f.lower() in fam.lower() for f in ('Arial','Helvetica','Nimbus Sans L','Liberation Sans')):
+            return 'font-family="Arial, Helvetica, sans-serif"'
+        return m.group(0)
+    s = re.sub(r'font-family="([^"]+)"', font_rep, s)
     s=re.sub(r'<tspan([^>]*)>([^<]*)</tspan>', lambda m:'<tspan'+m.group(1)+'>'+(m.group(2) if m.group(2).endswith(' ') else m.group(2)+' ')+'</tspan>', s)
     s=re.sub(r'\bid="([^"]+)"', lambda x:'id="'+prefix+x.group(1)+'"', s)
     s=re.sub(r'url\(#([^)]+)\)', lambda x:'url(#'+prefix+x.group(1)+')', s)
