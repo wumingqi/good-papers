@@ -64,6 +64,25 @@ window.GOOD_PAPERS = {
             "featured": false
       },
       {
+            "id": "15829",
+            "title": "DynamicKV：面向智能体 LLM 推理的预测式与可逆 KV 缓存精度分配",
+            "originalTitle": "DynamicKV: Predictive and Reversible KV-Cache Precision Allocation for Agentic LLM Inference",
+            "authors": "Anonymous authors (ICLR 2027 双盲评审)",
+            "year": 2027,
+            "date": "2026-12-30",
+            "venue": "ICLR 2027 满分论文 · #15829 (4,4,4)",
+            "tags": [
+                  "ICLR 2027 满分",
+                  "KV cache quantization; mixed precision; long-chain reasoning; LLM agents; predictive control"
+            ],
+            "type": "translation",
+            "summary": "智能体工作流与长链推理不断保留并访问持续增长的历史，使 KV 缓存成为推理时 GPU 显存的主要开销。现有 KV 量化方法通常在历史 KV 状态进入缓存时确定精度，或在生成过程中单向降低位宽。对真实生成轨迹的分析表明，较早的 KV 状态在经历一段低关注期后仍可能被再次使用；而且，将同一 KV 区域降级对后续推理的影响会随生成阶段增大或减小。为预测未来需求变化…",
+            "link": "iclr2027/dynamickv-predictive-and-reversible-kv-cache-precision-allocation-for-agentic-llm-inference.html",
+            "source": "https://openreview.net/forum?id=ReOTai8HD3",
+            "pdf": "https://openreview.net/pdf/2eac300027846a5740c3b23bc5f97db59914f4e4.pdf",
+            "featured": false
+      },
+      {
             "id": "33909",
             "title": "地形软匹配距离（TSMD）：比较神经调谐空间组织的框架",
             "originalTitle": "Topographic Soft Matching Distance (TSMD): A Framework for Comparing the Spatial Organization of Neural Tuning",
