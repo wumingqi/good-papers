@@ -103,6 +103,27 @@ window.GOOD_PAPERS = {
             "source": "https://openreview.net/forum?id=CqEHkct4Dm",
             "pdf": "https://openreview.net/pdf/98e78382a643254a3cca0073d530a0ac4372fc6c.pdf",
             "featured": false
+      },
+      {
+            "id": "50478",
+            "title": "可变宽度 Transformer",
+            "originalTitle": "Variable-Width Transformers",
+            "authors": "Anonymous authors (ICLR 2027 双盲评审)",
+            "year": 2027,
+            "date": "2026-12-30",
+            "venue": "ICLR 2027 满分论文 · #50478 (4,4,4)",
+            "tags": [
+                  "ICLR 2027 满分",
+                  "transformer architectures",
+                  "large language models",
+                  "efficient pretraining"
+            ],
+            "type": "translation",
+            "summary": "扩大模型规模（尤其是深度与宽度）推动了基于 Transformer 的语言模型取得显著进展。然而，大多数架构在各层保持恒定宽度，尽管不同层可能承担不同的计算角色，却分配了固定的参数与计算预算。我们通过提出 × 形 &gt;&lt;former 架构，实证研究了非均匀容量分配。该架构通过一种无参数残差缩放机制，保持较早层与较晚层较宽、中间层较窄。在从 200M…",
+            "link": "iclr2027/variable-width-transformers.html",
+            "source": "https://openreview.net/forum?id=6pbC57phxh",
+            "pdf": "https://openreview.net/pdf/38e3005a3749c371cae5110262bb08a7595b2615.pdf",
+            "featured": false
       }
 
   ]
