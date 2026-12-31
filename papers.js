@@ -64,6 +64,27 @@ window.GOOD_PAPERS = {
             "featured": false
       },
       {
+            "id": "12797",
+            "title": "TaxoMFM：面向人类肠道微生物组的分类感知基础模型",
+            "originalTitle": "TaxoMFM: A Taxonomy-Aware Foundation Model for the Human Gut Microbiome",
+            "authors": "Anonymous authors (ICLR 2027 双盲评审)",
+            "year": 2027,
+            "date": "2026-12-30",
+            "venue": "ICLR 2027 满分论文 · #12797 (4,4,4)",
+            "tags": [
+                  "ICLR 2027 满分",
+                  "microbiome foundation models",
+                  "representation learning",
+                  "computational biology"
+            ],
+            "type": "translation",
+            "summary": "现有人类肠道微生物组基础模型通常采用扁平的分类单元（taxon）表示，限制了其利用已知分类层级的能力。我们提出 TaxoMFM——一个把分类结构融入自监督学习的微生物组基础模型。TaxoMFM 通过分类感知编码与层级组成重构，联合学习跨分类阶元的丰度模式与类群内的相对比例。我们进一步构建了 TaxoGut-HPP，包含来自 231 个来源队列的 100,80…",
+            "link": "iclr2027/taxomfm-a-taxonomy-aware-foundation-model-for-the-human-gut-microbiome.html",
+            "source": "https://openreview.net/forum?id=Azyz6klPCa",
+            "pdf": "https://openreview.net/pdf/fe6acf84bcf13cc861592ca9a8d96933596c8240.pdf",
+            "featured": false
+      },
+      {
             "id": "15829",
             "title": "DynamicKV：面向智能体 LLM 推理的预测式与可逆 KV 缓存精度分配",
             "originalTitle": "DynamicKV: Predictive and Reversible KV-Cache Precision Allocation for Agentic LLM Inference",
